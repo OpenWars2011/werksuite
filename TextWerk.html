@@ -100,5 +100,5 @@ menus(()=>[
  ['Hilfe',[['Über TextWerk',()=>dialog('TextWerk','<p>Textverarbeitung der WerkSuite. Öffnet und speichert Word-Dateien (.docx), exportiert PDF über die Druckfunktion. Läuft komplett lokal im Browser.</p>',{noCancel:true})]]]],'TextWerk','#2b6cf0');
 keyFilter=(e,c,typing)=>{if(['Strg+B','Strg+I','Strg+U'].includes(c)){H.push('Format');return}};
 (async()=>{const d=await kvGet(KEY);if(d&&d.html){P.innerHTML=d.html;docName=d.name||docName;if(d.m){margins=d.m}}else P.innerHTML='<h1>Willkommen bei TextWerk</h1><p>Schreibe hier dein Dokument. Formatiere mit der Leiste oben, füge über <b>Einfügen</b> Tabellen, Bilder und ein Inhaltsverzeichnis ein und speichere als <b>Word-Datei</b> oder <b>PDF</b>.</p><p><br></p>';applyMargins();changed();setZoom(1)})();
-</script><script src="te-plus.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</script><script src="te-plus.js?v=9"></script><script src="te-xfeat.js?v=1"></script><script src="te-xfeat2.js?v=1"></script><script src="te-ribbon.js?v=1"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
 </body></html>
