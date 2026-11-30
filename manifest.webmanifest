@@ -1,0 +1,24 @@
+{
+  "name": "WerkSuite – PixelWerk, PDFWerk, VideoWerk",
+  "short_name": "WerkSuite",
+  "description": "Kostenlose Bild-, PDF- und Videobearbeitung im Browser – lokal, ohne Konto.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f0d10",
+  "theme_color": "#0f0d10",
+  "lang": "de",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "PixelWerk", "url": "./PixelWerk.html"},
+    {"name": "PDFWerk", "url": "./PDFWerk.html"},
+    {"name": "VideoWerk", "url": "./VideoWerk.html"},
+    {"name": "FotoWerk", "url": "./FotoWerk.html"},
+    {"name": "VektorWerk", "url": "./VektorWerk.html"},
+    {"name": "MotionWerk", "url": "./MotionWerk.html"}
+  ]
+}

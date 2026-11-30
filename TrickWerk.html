@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrickWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#tools{width:46px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:3px;background:var(--panel)}
+#stageWrap{flex:1;position:relative;overflow:hidden;background:#3b3b42;display:flex;align-items:center;justify-content:center}#stage{position:relative;box-shadow:0 6px 30px #0009;background:#fff;touch-action:none}#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#props{width:240px;border-left:1px solid var(--line)}.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}.sec h5{margin:0 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase}
+#tl{height:200px;border-top:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel);flex:none}#tlBar{display:flex;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--line)}
+#tlGrid{flex:1;display:flex;overflow:hidden}#lnames{width:200px;flex:none;border-right:1px solid var(--line);overflow:hidden}#frames{flex:1;overflow:auto;position:relative}
+.lr{height:24px;display:flex;align-items:center;gap:4px;padding:0 6px;border-bottom:1px solid #1a1a1e;font-size:12px;cursor:pointer}.lr.on{background:#3d3466}.lr button{background:none;border:0;cursor:pointer;width:18px;padding:0;color:inherit}
+.fr{position:absolute;width:14px;height:23px;border-right:1px solid #2a2a30;border-bottom:1px solid #1a1a1e;box-sizing:border-box;cursor:pointer}.fr.k{background:#e5e5ea}.fr.k:after{content:'';position:absolute;left:4px;top:13px;width:5px;height:5px;border-radius:50%;background:#111}.fr.k.empty:after{background:none;border:1px solid #111;width:3px;height:3px}.fr.span{background:#c9c9d1}.fr.tw{background:#b9a6ff}.fr.tw.k{background:#e5e5ea}.fr.cur{outline:2px solid #ff3b5c;outline-offset:-2px}.fr.five{background-color:#2c2c33}.fr.k.five{background:#e5e5ea}
+#fnums{position:sticky;top:0;height:18px;z-index:2;background:var(--panel2);font-size:10px;color:var(--muted)}#phd{position:absolute;top:0;bottom:0;width:14px;background:#ff3b5c22;border-left:1px solid #ff3b5c;pointer-events:none;z-index:3}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="toolbar" id="tbar"></div>
+ <div class="main" style="flex-direction:column"><div class="main"><div id="tools"></div><div id="stageWrap"><div id="stage"></div></div><div class="panel" id="props"></div></div>
+  <div id="tl"><div id="tlBar"></div><div id="tlGrid"><div id="lnames"></div><div id="frames"><div id="fnums"></div><div id="fcells" style="position:relative"></div><div id="phd"></div></div></div></div></div>
+ <div class="status"><span id="sInfo"></span></div>
+</div>
+<script src="wk-base.js?v=2"></script><script src="tr-app.js?v=2"></script><script src="tr-ui.js?v=2"></script>
+<script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KlangWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#left{width:230px;border-right:1px solid var(--line);display:flex;flex-direction:column}#files{flex:1}#fxList{flex:1}
+#center{flex:1;display:flex;flex-direction:column;min-width:0}
+#ruler{height:24px;background:var(--panel2);border-bottom:1px solid var(--line);position:relative;cursor:pointer;flex:none;margin-left:180px;overflow:hidden}
+#tracksWrap{flex:1;overflow:auto;position:relative;background:#1a1a1e}#tracks{position:relative}
+.trk{display:flex;height:110px;border-bottom:1px solid #000}.thd{width:180px;flex:none;background:var(--panel);padding:6px 8px;border-right:1px solid var(--line);position:sticky;left:0;z-index:3;display:flex;flex-direction:column;gap:4px}.thd.on{background:#2f2a45}
+.thd .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thd .bt{display:flex;gap:3px}.thd .bt button{width:24px;height:20px;padding:0;font-size:11px;border-radius:3px;border:1px solid #444;background:#2e2e34;cursor:pointer}.thd .bt button.on.m{background:#d9480f}.thd .bt button.on.s{background:#e8b500;color:#000}.thd .bt button.on.r{background:#e03131}
+.lane{position:relative;flex:1}.clip{position:absolute;top:4px;bottom:4px;border-radius:4px;overflow:hidden;cursor:grab;border:1px solid #0006}.clip canvas{position:absolute;inset:0;width:100%;height:100%}.clip .cn{position:absolute;left:4px;top:1px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}.clip.sel{outline:2px solid #fff}
+#selR{position:absolute;background:#ffffff26;border-left:1px solid #fff8;border-right:1px solid #fff8;pointer-events:none;z-index:2}#ph{position:absolute;top:0;bottom:0;width:1px;background:#ffd43b;z-index:4;pointer-events:none}
+#transport{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-top:1px solid var(--line);flex:none}#tc{font:20px ui-monospace,Consolas,monospace;color:#ffd43b;min-width:130px}#transport .tb{font-size:16px}
+#meters{width:70px;display:flex;gap:4px;height:28px}#meters div{flex:1;background:#111;position:relative;border-radius:2px;overflow:hidden}#meters i{position:absolute;left:0;bottom:0;width:100%;background:linear-gradient(to top,#2f9e44,#fcc419 70%,#e03131)}
+#spec{width:260px;height:36px;background:#111;border-radius:4px}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="toolbar" id="tbar"></div>
+ <div class="main"><div class="panel" id="left"><h4>Dateien</h4><div class="list" id="files"></div><h4>Effekte</h4><div class="list" id="fxList"></div></div>
+  <div id="center"><div id="ruler"><canvas id="rulerC" height="24"></canvas></div><div id="tracksWrap"><div id="tracks"></div><div id="selR"></div><div id="ph"></div></div>
+   <div id="transport"><button class="tb" onclick="seek(0)" title="Zum Anfang (Pos1)">⏮</button><button class="tb" id="playB" onclick="togglePlay()" title="Abspielen (Leertaste)">▶</button><button class="tb" onclick="stop()" title="Stopp">⏹</button><button class="tb" id="recB" onclick="toggleRec()" title="Aufnehmen (Umschalt+Leertaste)" style="color:#e03131">⏺</button><button class="tb" id="loopB" onclick="loopOn=!loopOn;$('#loopB').classList.toggle('on',loopOn)" title="Auswahl wiederholen">🔁</button><span id="tc">0:00.000</span><span class="hint" id="selInfo"></span><span style="flex:1"></span><canvas id="spec" width="260" height="36"></canvas><div id="meters"><div><i id="mL"></i></div><div><i id="mR"></i></div></div></div></div></div>
+ <div class="status"><span id="sInfo">44100 Hz · Stereo</span><span style="flex:1"></span><span>Zoom <input type="range" id="zR" min="5" max="600" value="60" style="width:110px;vertical-align:middle"></span></div>
+</div>
+<script src="wk-base.js?v=2"></script><script src="kw-app.js?v=2"></script><script src="kw-ui.js?v=2"></script>
+<script src="kw-plus.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

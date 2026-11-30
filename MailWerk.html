@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MailWerk</title>
+<style>
+:root{--bg:#0f1115;--panel:#181b22;--panel2:#13151b;--line:#272b35;--text:#e8eaf0;--muted:#9aa1b2;--acc:#22c55e;--acc2:#16a34a}
+:root[data-theme="light"]{--bg:#f4f6f8;--panel:#ffffff;--panel2:#eef1f4;--line:#dde2e8;--text:#14171c;--muted:#5b6474}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px max(16px,calc((100% - 1200px)/2));border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}.logo i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#22c55e,#0ea5e9);font-style:normal}
+header a{color:var(--muted);text-decoration:none;margin-left:auto;font-size:13px}header a:hover{color:var(--text)}
+main{max-width:1200px;margin:0 auto;padding:20px 16px}
+.addr{background:linear-gradient(135deg,#22c55e22,#0ea5e922);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.addr h1{margin:0 0 4px;font-size:15px;color:var(--muted);font-weight:500}
+.mail{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mail code{font:600 clamp(18px,3vw,26px) ui-monospace,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 18px;word-break:break-all;user-select:all}
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer;font:inherit;display:inline-flex;gap:6px;align-items:center}.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#04210f;font-weight:600}.btn.pri:hover{background:var(--acc2)}.btn.sm{padding:5px 10px;font-size:13px}
+.acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meta{color:var(--muted);font-size:13px;margin-top:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;animation:p 1.6s infinite}@keyframes p{50%{opacity:.3}}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:16px;margin-top:18px;min-height:520px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.bh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600}
+#list{overflow:auto;flex:1}
+.it{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}.it:hover{background:var(--panel2)}.it.on{background:#22c55e18;box-shadow:inset 3px 0 0 var(--acc)}
+.it .f{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}.it .f b{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .s{font-weight:600;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it.new .s::before{content:'● ';color:var(--acc)}
+.it .x{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+#view{flex:1;display:flex;flex-direction:column;min-height:0}.vh{padding:14px 16px;border-bottom:1px solid var(--line)}.vh h2{margin:0 0 4px;font-size:18px}.vh .f{color:var(--muted);font-size:13px}
+.codes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.code{background:#22c55e22;border:1px solid #22c55e66;border-radius:10px;padding:6px 10px;font:600 16px ui-monospace,Consolas,monospace;cursor:pointer}
+iframe{flex:1;border:0;background:#fff;min-height:400px;width:100%}
+.note{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--muted);font-size:13px;background:var(--panel)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;border:1px solid #333;padding:9px 16px;border-radius:10px;display:none;z-index:9}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:8}.modal[hidden]{display:none}.mb{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,92vw)}
+input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+@media (max-width:860px){.grid{grid-template-columns:1fr}#list{max-height:320px}}
+</style>
+</head>
+<body>
+<header><span class="logo"><i>✉️</i>MailWerk</span><span style="color:var(--muted);font-size:13px">Temporäre E-Mail-Adresse</span><a href="index.html">← WerkSuite</a><button class="btn sm" id="theme" title="Hell/Dunkel">🌙</button></header>
+<main>
+  <section class="addr">
+    <h1>Deine Wegwerf-Adresse</h1>
+    <div class="mail"><code id="addr">wird erstellt…</code><button class="btn pri" id="copy">📋 Kopieren</button></div>
+    <div class="acts"><button class="btn sm" id="refresh">↻ Aktualisieren</button><button class="btn sm" id="rename">✎ Namen wählen</button><button class="btn sm" id="newAddr">✚ Neue Adresse</button><button class="btn sm" id="forget">🗑 Adresse löschen</button><button class="btn sm" id="notify">🔔 Benachrichtigen</button></div>
+    <div class="meta"><span class="dot"></span><span id="state">Verbinde…</span> · Posteingang wird alle 10 Sekunden geprüft · E-Mails werden nach 60 Minuten gelöscht</div>
+  </section>
+  <div class="grid">
+    <div class="box"><div class="bh">Posteingang <span id="count" style="color:var(--muted);font-weight:400"></span></div><div id="list"><div class="empty">Noch keine E-Mails.<br>Verwende die Adresse oben und warte einen Moment.</div></div></div>
+    <div class="box" id="view"><div class="empty" style="margin:auto">📭<br>Wähle eine E-Mail aus.</div></div>
+  </div>
+  <div class="note">ⓘ <b>Hinweis:</b> MailWerk nutzt den kostenlosen Dienst <b>Guerrilla Mail</b> (guerrillamail.com) zum Empfangen. Wegwerf-Adressen sind nicht geheim – verwende sie nur für Anmeldungen, Newsletter oder Tests, <b>nie</b> für Bankkonten, Schule oder wichtige Konten. Senden ist nicht möglich. Externe Bilder in E-Mails werden standardmäßig blockiert (Schutz vor Tracking).</div>
+</main>
+<div class="modal" id="dlg" hidden><div class="mb"><h3 style="margin-top:0">Namen wählen</h3><p style="color:var(--muted);font-size:13px">Nur Buchstaben, Zahlen, Punkt und Bindestrich.</p><input id="uname" style="width:100%" placeholder="z. B. max.test"><div class="acts" style="justify-content:flex-end"><button class="btn" id="dlgCancel">Abbrechen</button><button class="btn pri" id="dlgOk">Übernehmen</button></div></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),API='https://api.guerrillamail.com/ajax.php';
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let sid='',addr='',mails=[],seq=0,cur=null,showImg=false,pollT=null,notifyOn=false,seen=new Set();
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2500)}
+async function api(fn,params={}){const u=new URL(API);u.searchParams.set('f',fn);u.searchParams.set('lang','de');if(sid)u.searchParams.set('sid_token',sid);for(const [k,v] of Object.entries(params))Array.isArray(v)?v.forEach(x=>u.searchParams.append(k+'[]',x)):u.searchParams.set(k,v);
+  const r=await fetch(u);if(!r.ok)throw new Error('Dienst antwortet nicht ('+r.status+')');const j=await r.json();if(j.sid_token){sid=j.sid_token;store.set('mw-sid',sid)}return j}
+function setState(s,ok=true){$('#state').textContent=s;$('.dot').style.background=ok?'var(--acc)':'#ef4444'}
+function showAddr(a){addr=a;$('#addr').textContent=a;store.set('mw-addr',a);document.title=a+' – MailWerk'}
+async function init(){sid=store.get('mw-sid')||'';try{const j=await api('get_email_address');showAddr(j.email_addr);setState('Verbunden');mails=[];seq=0;await poll(true)}catch(e){setState('Keine Verbindung zum Mail-Dienst: '+e.message,false)}}
+async function poll(full){try{const j=full?await api('get_email_list',{offset:0,seq:0}):await api('check_email',{seq});if(j.email&&j.email!==addr)showAddr(j.email);
+  const L=(j.list||[]).filter(m=>!mails.some(x=>x.mail_id==m.mail_id));if(L.length){mails=[...L,...mails].sort((a,b)=>b.mail_timestamp-a.mail_timestamp);seq=Math.max(seq,...mails.map(m=>+m.mail_id));
+    const fresh=L.filter(m=>!seen.has(m.mail_id)&&!full);if(fresh.length){toast(`📬 ${fresh.length} neue E-Mail${fresh.length>1?'s':''}`);if(notifyOn&&document.hidden)fresh.forEach(m=>new Notification('Neue E-Mail: '+(m.mail_subject||'(kein Betreff)'),{body:m.mail_from}))}renderList()}else if(full)renderList();setState('Verbunden · zuletzt geprüft '+new Date().toLocaleTimeString('de-CH'))}catch(e){setState('Fehler: '+e.message,false)}}
+function renderList(){const b=$('#list');$('#count').textContent=mails.length?mails.length+' E-Mail'+(mails.length>1?'s':''):'';if(!mails.length){b.innerHTML='<div class="empty">Noch keine E-Mails.<br>Verwende die Adresse oben und warte einen Moment.</div>';return}
+  b.innerHTML=mails.map(m=>`<div class="it ${cur==m.mail_id?'on':''} ${m.mail_read==0&&!seen.has(m.mail_id)?'new':''}" data-id="${m.mail_id}"><div class="f"><b>${esc(m.mail_from)}</b><span>${new Date(m.mail_timestamp*1000).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}</span></div><div class="s">${esc(m.mail_subject||'(kein Betreff)')}</div><div class="x">${esc(m.mail_excerpt||'')}</div></div>`).join('');
+  b.querySelectorAll('.it').forEach(d=>d.onclick=()=>openMail(d.dataset.id))}
+function findCodes(txt){const c=new Set();(txt.match(/(?<!\d[.,\/-]?|#)\b\d{4,8}\b(?![.,\/-]?\d)/g)||[]).forEach(x=>{if(!/^(19|20)\d{2}$/.test(x))c.add(x)});(txt.match(/\b[A-Z0-9]{5,8}\b/g)||[]).filter(x=>/\d/.test(x)&&/[A-Z]/.test(x)).forEach(x=>c.add(x));return[...c].slice(0,4)}
+async function openMail(id){cur=id;seen.add(id);renderList();const v=$('#view');v.innerHTML='<div class="empty" style="margin:auto">Lade…</div>';try{const m=await api('fetch_email',{email_id:id});
+  const html=m.mail_body||'',text=html.replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' '),codes=findCodes((m.mail_subject||'')+' '+text);
+  const links=[...html.matchAll(/href=["'](https?:[^"']+)["']/gi)].map(x=>x[1]).filter(u=>/verif|confirm|activ|bestät|token|login|reset|magic/i.test(u)).slice(0,3);
+  v.innerHTML=`<div class="vh"><h2>${esc(m.mail_subject||'(kein Betreff)')}</h2><div class="f">Von <b>${esc(m.mail_from)}</b> · ${esc(m.mail_date||new Date(m.mail_timestamp*1000).toLocaleString('de-CH'))}</div>
+    ${codes.length||links.length?`<div class="codes">${codes.map(c=>`<span class="code" title="Klicken zum Kopieren" data-c="${esc(c)}">🔑 ${esc(c)}</span>`).join('')}${links.map(u=>`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">🔗 Bestätigungslink öffnen</a>`).join('')}</div>`:''}
+    <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="imgT">${showImg?'🖼 Bilder blockieren':'🖼 Bilder anzeigen'}</button><button class="btn sm" id="del">🗑 Löschen</button><button class="btn sm" id="dl">⬇ Als .html speichern</button></div></div><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>`;
+  const csp=showImg?"default-src 'none'; img-src * data:; style-src 'unsafe-inline' *; font-src *":"default-src 'none'; img-src data:; style-src 'unsafe-inline'";
+  v.querySelector('iframe').srcdoc=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank"><style>body{font:15px/1.5 system-ui,sans-serif;margin:16px;color:#111;word-wrap:break-word}img{max-width:100%}</style>${/<[a-z][\s\S]*>/i.test(html)?html:'<pre style="white-space:pre-wrap">'+esc(html)+'</pre>'}`;
+  v.querySelectorAll('[data-c]').forEach(s=>s.onclick=()=>{navigator.clipboard.writeText(s.dataset.c).then(()=>toast('Code kopiert'))});
+  $('#imgT').onclick=()=>{showImg=!showImg;openMail(id)};$('#del').onclick=async()=>{await api('del_email',{email_ids:[id]}).catch(()=>{});mails=mails.filter(x=>x.mail_id!=id);cur=null;renderList();v.innerHTML='<div class="empty" style="margin:auto">E-Mail gelöscht.</div>'};
+  $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`<meta charset="utf-8"><h3>${esc(m.mail_subject)}</h3><p>Von ${esc(m.mail_from)}</p><hr>`+html],{type:'text/html'}));a.download=(m.mail_subject||'email').replace(/[^\w\- ]/g,'').slice(0,40)+'.html';a.click()}}catch(e){v.innerHTML=`<div class="empty" style="margin:auto">Konnte E-Mail nicht laden: ${esc(e.message)}</div>`}}
+$('#copy').onclick=()=>navigator.clipboard.writeText(addr).then(()=>toast('Adresse kopiert: '+addr)).catch(()=>toast('Kopieren nicht möglich – Adresse markieren und Strg+C drücken.'));
+$('#refresh').onclick=()=>poll(true);
+$('#newAddr').onclick=async()=>{if(!confirm('Neue Adresse erstellen? Die alte Adresse und ihre E-Mails sind danach nicht mehr erreichbar.'))return;try{await api('forget_me',{email_addr:addr})}catch(e){}sid='';store.set('mw-sid',null);cur=null;seen.clear();$('#view').innerHTML='<div class="empty" style="margin:auto">📭<br>Wähle eine E-Mail aus.</div>';init()};
+$('#forget').onclick=$('#newAddr').onclick;
+$('#rename').onclick=()=>{$('#dlg').hidden=false;$('#uname').value=addr.split('@')[0];$('#uname').focus()};$('#dlgCancel').onclick=()=>$('#dlg').hidden=true;
+$('#dlgOk').onclick=async()=>{const u=$('#uname').value.trim().toLowerCase();if(!/^[a-z0-9.\-]{3,30}$/.test(u))return toast('3–30 Zeichen: Buchstaben, Zahlen, Punkt, Bindestrich');try{const j=await api('set_email_user',{email_user:u});showAddr(j.email_addr);mails=[];seq=0;cur=null;await poll(true);$('#dlg').hidden=true;toast('Neue Adresse: '+j.email_addr)}catch(e){toast('Fehler: '+e.message)}};
+$('#uname').onkeydown=e=>{if(e.key==='Enter')$('#dlgOk').click();if(e.key==='Escape')$('#dlgCancel').click()};
+$('#notify').onclick=async()=>{if(!('Notification' in window))return toast('Benachrichtigungen werden nicht unterstützt.');const p=await Notification.requestPermission();notifyOn=p==='granted';$('#notify').textContent=notifyOn?'🔔 Benachrichtigung an':'🔕 Benachrichtigung aus';toast(notifyOn?'Du wirst bei neuen E-Mails benachrichtigt (wenn der Tab im Hintergrund ist).':'Benachrichtigungen wurden nicht erlaubt.')};
+try{const th=store.get('ws-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}$('#theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;store.set('ws-theme',n)};
+init();pollT=setInterval(()=>{if(!document.hidden||notifyOn)poll(false)},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(false)});
+</script>
+<script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body>
+</html>

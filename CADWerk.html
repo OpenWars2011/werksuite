@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CADWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#tools{width:46px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;background:var(--panel);overflow:auto}
+#view{flex:1;position:relative;overflow:hidden;background:#1b1f27;cursor:none}#view canvas{position:absolute;inset:0}
+#side{width:250px;border-left:1px solid var(--line);display:flex;flex-direction:column}#side .panel{flex:none}#props{flex:1!important}.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}
+.ly{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;font-size:12px}.ly.on{background:#3d3466}.ly .c{width:14px;height:14px;border-radius:3px;border:1px solid #666}.ly button{background:none;border:0;cursor:pointer;padding:0 2px;color:inherit}
+#cmd{flex:none;background:#14161b;border-top:1px solid var(--line);font:12px ui-monospace,Consolas,monospace}#hist{height:54px;overflow:auto;padding:3px 8px;color:#8b93a7;white-space:pre-wrap}#cmdRow{display:flex;align-items:center;gap:6px;padding:3px 8px;border-top:1px solid #222}#prompt{color:#ffd43b;white-space:nowrap}#cmdIn{flex:1;background:transparent;border:0;color:#fff;font:inherit}
+.tg{background:none;border:1px solid #444;border-radius:3px;padding:0 6px;cursor:pointer;color:var(--muted);font-size:11px}.tg.on{color:#fff;background:#2b4f7a;border-color:#4d7cc0}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="main"><div id="tools"></div><div id="view"><canvas id="cv"></canvas></div><div id="side"><div class="panel"><h4>Layer <button class="btn" style="float:right;padding:0 6px" onclick="addLayerDlg()">＋</button></h4><div id="layers"></div></div><div class="panel" id="props"><h4>Eigenschaften</h4><div id="propB"></div></div></div></div>
+ <div id="cmd"><div id="hist"></div><div id="cmdRow"><span id="prompt">Befehl:</span><input id="cmdIn" autocomplete="off" spellcheck="false" placeholder="z. B. L, C, REC, 100,50, @50<30 …"></div></div>
+ <div class="status"><span id="coords" style="min-width:200px">0, 0</span><button class="tg on" id="tgGrid" title="F7">RASTER</button><button class="tg" id="tgSnap" title="F9">FANG</button><button class="tg on" id="tgOrtho" title="F8">ORTHO</button><button class="tg on" id="tgOsnap" title="F3">OFANG</button><span style="flex:1"></span><span id="units">Einheit: mm</span></div>
+</div>
+<script src="wk-base.js?v=2"></script><script src="cad-app.js?v=2"></script><script src="cad-ui.js?v=2"></script><script src="cad-io.js?v=2"></script>
+<script src="cad-plus.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

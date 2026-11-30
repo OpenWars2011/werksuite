@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FotoWerk</title>
+<style>
+:root{--bg:#161618;--panel:#222225;--panel2:#1b1b1d;--line:#333338;--text:#e6e6e8;--muted:#9c9ca3;--acc:#4fa3ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:12px system-ui,Segoe UI,sans-serif;overflow:hidden;user-select:none}
+#app{display:grid;grid-template-rows:32px 40px 1fr 112px 22px;grid-template-columns:230px 1fr 300px;height:100vh}
+#menubar{grid-column:1/4;display:flex;align-items:center;background:var(--panel2);border-bottom:1px solid var(--line);padding:0 8px;gap:1px}
+.logo{font-weight:700;margin-right:12px;color:var(--acc)}
+.menu{position:relative}.menu>button{background:none;border:0;color:var(--text);padding:5px 9px;border-radius:4px;cursor:pointer;font:inherit}.menu>button:hover,.menu.open>button{background:var(--line)}
+.dropdown{display:none;position:absolute;top:100%;left:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:270px;padding:4px;z-index:60;box-shadow:0 8px 24px #000a;max-height:85vh;overflow:auto}.menu.open .dropdown{display:block}
+.dropdown button{display:flex;justify-content:space-between;gap:20px;width:100%;background:none;border:0;color:var(--text);padding:5px 10px;text-align:left;border-radius:4px;cursor:pointer;font:inherit}.dropdown button:hover{background:var(--acc)}
+.dropdown kbd{color:var(--muted);font:inherit;font-size:11px}.dropdown hr{border:0;border-top:1px solid var(--line);margin:4px 0}.dropdown .hd{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 2px}
+#top{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.mods{margin-left:auto;display:flex;gap:2px}.mods button{background:none;border:0;color:var(--muted);font:600 15px system-ui;padding:6px 14px;cursor:pointer}.mods button.on{color:#fff;text-shadow:0 0 12px #4fa3ff88}
+.btn{background:var(--line);border:0;color:var(--text);padding:5px 10px;border-radius:5px;cursor:pointer;font:inherit}.btn:hover{background:#45454c}.btn.primary{background:var(--acc);color:#fff}.btn.on{background:var(--acc);color:#fff}
+#left,#right{background:var(--panel);overflow:auto;min-height:0}#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+.sec{border-bottom:1px solid var(--line)}.sec>h3{margin:0;padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);cursor:pointer;display:flex;justify-content:space-between}
+.sec>h3::after{content:'▾'}.sec.closed>h3::after{content:'▸'}.sec.closed>.sb{display:none}.sb{padding:4px 10px 10px}
+.sl{display:grid;grid-template-columns:92px 1fr 42px;align-items:center;gap:6px;margin:3px 0}.sl span{color:var(--muted)}.sl input[type=number]{width:42px;background:none;border:0;color:var(--text);text-align:right;font:inherit}
+input[type=range]{width:100%;accent-color:#bbb}input,select,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:inherit}
+.sl.temp input[type=range]{background:linear-gradient(90deg,#3b7dd8,#e8c03a);height:4px;border-radius:2px;-webkit-appearance:none}.sl.tint input[type=range]{background:linear-gradient(90deg,#3fae4b,#c24fb3);height:4px;border-radius:2px;-webkit-appearance:none}
+#center{position:relative;min-width:0;min-height:0;background:#111}
+#grid{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--th,170px),1fr));gap:8px;padding:10px;align-content:start}
+.cell{background:#2a2a2e;border-radius:4px;padding:6px;cursor:pointer;position:relative;border:2px solid transparent}.cell.sel{border-color:#ddd;background:#3a3a3f}.cell.cur{border-color:var(--acc)}
+.cell .im{aspect-ratio:1;display:grid;place-items:center;overflow:hidden}.cell img{max-width:100%;max-height:100%;box-shadow:0 2px 8px #000a}
+.cell .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px;min-height:15px}.cell .stars{color:#ddd;letter-spacing:1px}
+.cell .flag{position:absolute;left:8px;top:8px;font-size:13px}.cell .lab{position:absolute;right:8px;top:8px;width:10px;height:10px;border-radius:50%}
+.cell.rej .im{opacity:.35}
+#loupe{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden}#loupe canvas{max-width:calc(100% - 30px);max-height:calc(100% - 30px);box-shadow:0 4px 30px #000}
+#loupe.zoom{overflow:auto;display:block}#loupe.zoom canvas{max-width:none;max-height:none}
+#cropOv{position:absolute;pointer-events:none}
+#ba{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000b;padding:4px 10px;border-radius:12px;display:none;z-index:3}
+#film{grid-column:1/4;background:var(--panel2);border-top:1px solid var(--line);display:flex;flex-direction:column}
+#fbar{display:flex;align-items:center;gap:10px;padding:4px 10px;border-bottom:1px solid var(--line);color:var(--muted)}#fbar .stars button,#fbar .flags button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
+#fbar .stars button.on{color:#f5c518}
+#strip{flex:1;display:flex;gap:4px;overflow-x:auto;padding:5px 8px;align-items:center}#strip img{height:64px;border:2px solid transparent;border-radius:3px;cursor:pointer;flex:none}#strip img.cur{border-color:var(--acc)}#strip img.sel{border-color:#ddd}
+#status{grid-column:1/4;display:flex;gap:16px;align-items:center;padding:0 10px;background:var(--panel2);border-top:1px solid var(--line);color:var(--muted)}#sHint{margin-left:auto}
+#histo{width:100%;height:110px;background:#111;border-radius:4px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:3px 9px;cursor:pointer;font:inherit}.chips button.on{background:var(--acc);border-color:var(--acc)}
+.plist div{padding:5px 8px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between}.plist div:hover{background:#ffffff10}
+.hsltabs{display:flex;gap:2px;margin-bottom:6px}.hsltabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:3px;cursor:pointer;font:inherit;border-radius:3px}.hsltabs button.on{color:#fff;border-color:var(--acc)}
+#curve{width:100%;aspect-ratio:1;background:#111;border-radius:4px;display:block;cursor:crosshair}
+.meta-t{display:grid;grid-template-columns:90px 1fr;gap:3px 8px}.meta-t span:nth-child(odd){color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:100}.hidden{display:none!important}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:380px;max-width:min(720px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #000c}.box h2{margin:0 0 12px;font-size:15px}
+.f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;color:var(--muted)}.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:14px}.hint{color:var(--muted);font-size:11px}
+#toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:#111;border:1px solid var(--line);padding:8px 14px;border-radius:8px;z-index:200}
+#busy{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:150;font-size:14px}#busy>div{background:var(--panel);padding:18px 26px;border-radius:10px;border:1px solid var(--line);min-width:300px;text-align:center}#busy progress{width:100%;margin-top:10px}
+.empty{color:var(--muted);text-align:center;padding:60px 20px;line-height:1.7;grid-column:1/-1}
+#dropHint{position:fixed;inset:10px;border:2px dashed var(--acc);border-radius:12px;display:grid;place-items:center;font-size:18px;color:var(--acc);background:#4fa3ff14;pointer-events:none;z-index:90}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="menubar"><span class="logo">FotoWerk</span></div>
+  <div id="top"><button class="btn primary" onclick="importDialog()">Importieren…</button><button class="btn" onclick="exportDialog()">Exportieren…</button><input id="search" placeholder="🔍 Suchen (Name, Kamera, Stichwort)" style="width:240px"><div class="mods"><button data-m="lib" class="on">Bibliothek</button><button data-m="dev">Entwickeln</button></div></div>
+  <div id="left"></div>
+  <div id="center"><div id="grid"></div><div id="loupe"><canvas id="view"></canvas><canvas id="cropOv"></canvas></div><div id="ba">Vorher</div></div>
+  <div id="right"></div>
+  <div id="film"><div id="fbar"></div><div id="strip"></div></div>
+  <div id="status"><span id="sInfo"></span><span id="sSel"></span><span id="sHint"></span></div>
+</div>
+<div id="modal" class="modal hidden"><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row end"><button class="btn" id="mCancel">Abbrechen</button><button class="btn primary" id="mOk">OK</button></div></div></div>
+<div id="busy" class="hidden"><div><div id="busyText">Bitte warten…</div><progress id="busyProg" class="hidden" max="1" value="0"></progress></div></div>
+<div id="toast" class="hidden"></div><div id="dropHint" class="hidden">Fotos hier ablegen zum Importieren</div>
+<input type="file" id="fileIn" class="hidden" multiple accept="image/*">
+<script src="fw-core.js"></script>
+<script src="fw-develop.js"></script>
+<script src="fw-adobe.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body>
+</html>

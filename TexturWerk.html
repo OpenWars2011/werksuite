@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TexturWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#left{width:250px;border-right:1px solid var(--line);display:flex;flex-direction:column}#left .panel{flex:none}#layersP{flex:1!important}
+.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}.sec h5{margin:0 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase}
+.lyr{display:flex;align-items:center;gap:6px;padding:4px 8px;cursor:pointer;font-size:12px;border-bottom:1px solid #1a1a1e}.lyr.on{background:#3d3466}.lyr canvas{width:30px;height:30px;border-radius:3px;background:#555}.lyr button{background:none;border:0;cursor:pointer;color:inherit;padding:0 2px}.lyr .mk{outline:2px solid transparent}.lyr .mk.on{outline-color:#fff}
+.mats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.mats div{aspect-ratio:1;border-radius:50%;cursor:pointer;border:2px solid transparent}.mats div:hover{border-color:#fff}
+#views{flex:1;display:flex;min-width:0}#v3{flex:1;position:relative;background:radial-gradient(#3a3a44,#18181c);overflow:hidden}#v3 canvas{display:block}#v2{width:42%;position:relative;background:#222;border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}#v2 canvas{max-width:96%;max-height:96%;aspect-ratio:1;background:#000;box-shadow:0 4px 16px #0008;touch-action:none}
+.vlbl{position:absolute;left:8px;top:6px;color:#aaa;font-size:11px;pointer-events:none;z-index:2}#cursor3{position:absolute;border:1.5px solid #fff;border-radius:50%;pointer-events:none;mix-blend-mode:difference;display:none}
+#chs{display:flex;gap:4px;flex-wrap:wrap}#chs label{display:flex;align-items:center;gap:3px;font-size:11px;background:#2e2e34;padding:2px 6px;border-radius:4px}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="toolbar" id="tbar"></div>
+ <div class="main"><div id="left"><div class="panel" id="brushP"></div><div class="panel" id="layersP"><h4>Ebenen <span style="float:right"><button class="btn" style="padding:0 6px" onclick="addLayer('paint')" title="Malebene">＋✎</button> <button class="btn" style="padding:0 6px" onclick="addLayer('fill')" title="Füllebene mit Maske">＋▣</button></span></h4><div id="layL"></div></div></div>
+  <div id="views"><div id="v3"><span class="vlbl">3D – Malen mit linker Maustaste · Rechts ziehen = drehen · Rad = Zoom</span><div id="cursor3"></div></div><div id="v2"><span class="vlbl">UV / Textur (2D)</span><canvas id="uv"></canvas></div></div></div>
+ <div class="status"><span id="sInfo"></span><span style="flex:1"></span><span>Ansicht <select id="viewS"><option value="both">3D + 2D</option><option value="3d">Nur 3D</option><option value="2d">Nur 2D</option></select> Kanal <select id="chanS"><option value="col">Basisfarbe</option><option value="rough">Rauheit</option><option value="metal">Metall</option><option value="height">Höhe</option><option value="nrm">Normal</option></select></span></div>
+</div>
+<script src="wk-base.js?v=2"></script><script src="tx-app.js?v=3"></script><script src="tx-ui.js?v=2"></script>
+<script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

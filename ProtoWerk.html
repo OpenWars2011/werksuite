@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProtoWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#layers{width:230px;border-right:1px solid var(--line)}#layers .it{padding:3px 8px;font-size:12px;white-space:nowrap}#layers .it .ic{width:16px;color:var(--muted);text-align:center}#layers .it.hid{opacity:.45}
+#canvas{flex:1;position:relative;overflow:hidden;background:#1e1e22;cursor:default}#world{position:absolute;left:0;top:0;transform-origin:0 0}
+.n{position:absolute;box-sizing:border-box}.n.frame{overflow:hidden}.n.frame>.fl{position:absolute;top:-20px;left:0;color:#aaa;font:12px system-ui;white-space:nowrap;cursor:default;pointer-events:auto}.n.frame.root{overflow:visible}.n.frame.root>.clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.n.text{white-space:pre-wrap;word-wrap:break-word;outline:none}.n img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:inherit}.n.line{height:0!important}
+#sel{position:absolute;pointer-events:none;z-index:50;left:0;top:0}#sel .b{position:absolute;border:1.5px solid #18a0fb}#sel .h{position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid #18a0fb;pointer-events:auto}#sel .sz{position:absolute;background:#18a0fb;color:#fff;font:10px system-ui;padding:1px 4px;border-radius:2px;white-space:nowrap}
+#hov{position:absolute;border:1px solid #18a0fb88;pointer-events:none;z-index:49}.lnkArrow{position:absolute;pointer-events:none;z-index:48}
+#props{width:260px;border-left:1px solid var(--line)}.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}.sec h5{margin:0 0 6px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}.g2{display:grid;grid-template-columns:1fr 1fr;gap:4px}.g2 label{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:11px}.g2 input{width:100%}
+#ptabs{display:flex;border-bottom:1px solid var(--line)}#ptabs button{flex:1;background:none;border:0;padding:7px;cursor:pointer;color:var(--muted)}#ptabs button.on{color:var(--text);box-shadow:inset 0 -2px var(--acc)}
+#code{font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;background:#18181b;padding:8px;border-radius:4px;user-select:text}
+#play{position:fixed;inset:0;background:#111;z-index:200;display:flex;align-items:center;justify-content:center}#play .scr{position:relative;overflow:hidden;box-shadow:0 10px 40px #000;transform-origin:center}#play .close{position:fixed;top:12px;right:16px}#play .n{transition:none}#play [data-link]{cursor:pointer}
+@keyframes pwDiss{from{opacity:0}}@keyframes pwSlideL{from{transform:translateX(100%)}}@keyframes pwSlideR{from{transform:translateX(-100%)}}@keyframes pwUp{from{transform:translateY(100%)}}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="toolbar" id="tbar"></div>
+ <div class="main"><div class="panel" id="layers"><h4>Ebenen</h4><div class="list" id="layL"></div><h4>Komponenten</h4><div class="list" id="compL"></div></div><div id="canvas"><div id="world"></div><div id="hov"></div><div id="sel"></div></div><div class="panel" id="props"><div id="ptabs"><button data-t="design" class="on">Design</button><button data-t="proto">Prototyp</button><button data-t="code">Code</button></div><div id="pBody"></div></div></div>
+ <div class="status"><span id="sInfo"></span><span style="flex:1"></span><span id="zInfo"></span></div>
+</div>
+<script src="wk-base.js?v=2"></script><script src="pr-app.js?v=2"></script><script src="pr-ui.js?v=2"></script>
+<script src="pr-plus.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

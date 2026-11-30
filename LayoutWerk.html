@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LayoutWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#tools{width:44px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:3px;background:var(--panel)}
+#work{flex:1;overflow:auto;background:#4a4a52;position:relative}#pages{padding:40px;display:flex;flex-direction:column;align-items:center;gap:40px;transform-origin:top center}
+.page{position:relative;background:#fff;box-shadow:0 4px 18px #0008;flex:none;color:#111}.page .pn{position:absolute;top:-22px;left:0;color:#ccc;font-size:11px}
+.mg{position:absolute;border:1px solid #d946ef88;pointer-events:none}.cg{position:absolute;top:0;bottom:0;border-left:1px solid #8b5cf666;pointer-events:none}
+.fr{position:absolute;box-sizing:border-box}.fr.text{outline:1px dashed #9ca3af66}.fr.sel{outline:1px solid #2563eb!important;z-index:30}.fr .tx{width:100%;height:100%;overflow:hidden;box-sizing:border-box;column-fill:auto;word-wrap:break-word;hyphens:auto}.fr .tx p,.fr .tx h1,.fr .tx h2,.fr .tx h3,.fr .tx blockquote{margin:0}
+.fr.editing .tx{overflow:auto;outline:2px solid #2563eb;background:#fffdf5;cursor:text}.fr img{width:100%;height:100%;display:block}.fr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fr .ovf{position:absolute;right:-7px;bottom:-7px;width:13px;height:13px;background:#fff;border:1px solid #dc2626;color:#dc2626;font:bold 11px/11px system-ui;text-align:center;cursor:pointer;z-index:31}.fr .lnk{position:absolute;left:-7px;top:-7px;width:13px;height:13px;background:#fff;border:1px solid #2563eb;color:#2563eb;font:9px/11px system-ui;text-align:center}
+.fr.master{opacity:.98}.fr.imgph{background:repeating-linear-gradient(45deg,#e5e7eb 0 10px,#f3f4f6 10px 20px)}.fr.imgph:after{content:'Bildrahmen – Doppelklick zum Platzieren';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b7280;font:12px system-ui;text-align:center}
+.hnd{position:absolute;width:8px;height:8px;background:#fff;border:1px solid #2563eb;z-index:40}
+#right{width:260px;border-left:1px solid var(--line);display:flex;flex-direction:column}#right .panel{flex:none}#pagesP{max-height:30%}.pgt{display:inline-block;margin:4px;width:52px;height:70px;background:#fff;border:2px solid transparent;cursor:pointer;color:#555;font-size:10px;text-align:center;line-height:70px}.pgt.on{border-color:var(--acc)}
+.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}.sec h5{margin:0 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase}
+.sw{display:inline-block;width:20px;height:20px;border:1px solid #555;margin:2px;cursor:pointer;border-radius:3px}
+@media print{body{overflow:visible;background:#fff}.app>*:not(.main),#tools,#right,#wkModal,#toast{display:none!important}.main,#work{display:block;overflow:visible;background:#fff}#pages{padding:0;gap:0;transform:none!important;display:block}.page{box-shadow:none;page-break-after:always;margin:0}.mg,.cg,.pn,.ovf,.lnk,.hnd{display:none!important}.fr.text{outline:none}.fr.imgph{background:none}.fr.imgph:after{display:none}}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="toolbar" id="ctrl"></div>
+ <div class="main"><div id="tools"></div><div id="work"><div id="pages"></div></div><div id="right"><div class="panel" id="pagesP"><h4>Seiten</h4><div id="pgList" style="padding:4px"></div></div><div class="panel" id="props" style="flex:1"></div></div></div>
+ <div class="status"><span id="sInfo"></span><span style="flex:1"></span><span>Zoom <input type="range" id="zR" min="25" max="200" value="75" style="width:110px;vertical-align:middle"> <span id="zV">75 %</span></span></div>
+</div>
+<style id="pageCSS"></style><style id="styleCSS"></style>
+<script src="wk-base.js?v=2"></script><script src="lw-app.js?v=2"></script><script src="lw-ui.js?v=2"></script>
+<script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

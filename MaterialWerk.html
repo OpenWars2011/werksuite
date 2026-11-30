@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MaterialWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<style>
+#lib{width:190px;border-right:1px solid var(--line)}#lib .it{font-size:12px}
+#graph{flex:1;position:relative;overflow:hidden;background:#202026;background-image:radial-gradient(#33333c 1px,transparent 1px);background-size:20px 20px}#gw{position:absolute;left:0;top:0;transform-origin:0 0}#links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.nd{position:absolute;width:132px;background:#2c2c34;border:1px solid #44444f;border-radius:8px;box-shadow:0 4px 14px #0007;font-size:11px;user-select:none}.nd.sel{border-color:#a78bfa;box-shadow:0 0 0 2px #a78bfa66}.nd .hd{padding:4px 8px;border-radius:8px 8px 0 0;background:#3a3a46;cursor:move;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd[data-c=Generator] .hd{background:#2f4f7a}.nd[data-c=Filter] .hd{background:#4a3b6e}.nd[data-c=Farbe] .hd{background:#6e4a2f}.nd[data-c=Ausgang] .hd{background:#2f6e4a}
+.nd canvas{display:block;width:116px;height:116px;margin:6px auto;border-radius:3px;background:#111}.nd .ins{padding:0 0 4px}.nd .in{position:relative;padding:1px 10px;color:#bbb}.sk{position:absolute;width:11px;height:11px;border-radius:50%;background:#888;border:2px solid #222;cursor:crosshair;pointer-events:auto}.in .sk{left:-7px;top:3px}.nd .out{position:absolute;right:-7px;top:50%;margin-top:-6px;background:#c4b5fd}.sk.on{background:#a78bfa}
+#right{width:300px;border-left:1px solid var(--line);display:flex;flex-direction:column}#view3d{height:300px;position:relative;background:#111;flex:none}#view3d canvas{display:block}#v3bar{position:absolute;left:6px;bottom:6px;display:flex;gap:4px}#v3bar button{font-size:11px;padding:2px 7px}
+#props{flex:1}.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}#prev2d{width:100%;aspect-ratio:1;image-rendering:auto;border-radius:4px;background:#000;display:block}
+</style></head><body>
+<div class="app">
+ <div id="menubar"></div>
+ <div class="main"><div class="panel" id="lib"><h4>Knoten</h4><div class="list" id="libL"></div></div><div id="graph"><div id="gw"><svg id="links"></svg></div></div><div id="right"><div id="view3d"><div id="v3bar"></div></div><div class="panel" id="props"></div></div></div>
+ <div class="status"><span id="sInfo"></span><span style="flex:1"></span><span>Auflösung <select id="resS"><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></span></div>
+</div>
+<script src="wk-base.js?v=2"></script><script src="mt-nodes.js?v=2"></script><script src="mt-ui.js?v=2"></script>
+<script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body></html>

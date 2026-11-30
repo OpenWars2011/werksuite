@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VideoWerk</title>
+<style>
+:root{--bg:#1b1c1f;--panel:#25262a;--panel2:#1f2023;--line:#36383d;--text:#e3e3e6;--muted:#9a9ca3;--acc:#7c5cff;--v:#4f7dd6;--a:#2f9e6e;--t:#c2539a;--sel:#ffd23f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:12px system-ui,Segoe UI,sans-serif;overflow:hidden;user-select:none}
+#app{display:grid;grid-template-rows:32px minmax(160px,1fr) 5px minmax(180px,1fr) 22px;height:100vh}
+#menubar{display:flex;align-items:center;background:var(--panel2);border-bottom:1px solid var(--line);padding:0 8px;gap:1px}
+.logo{font-weight:700;margin-right:12px;color:var(--acc)}
+.menu{position:relative}
+.menu>button{background:none;border:0;color:var(--text);padding:5px 9px;border-radius:4px;cursor:pointer;font:inherit}
+.menu>button:hover,.menu.open>button{background:var(--line)}
+.dropdown{display:none;position:absolute;top:100%;left:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:290px;padding:4px;z-index:60;box-shadow:0 8px 24px #000a;max-height:88vh;overflow:auto}
+.menu.open .dropdown{display:block}
+.dropdown button{display:flex;justify-content:space-between;gap:20px;width:100%;background:none;border:0;color:var(--text);padding:5px 10px;text-align:left;border-radius:4px;cursor:pointer;font:inherit}
+.dropdown button:hover{background:var(--acc)}
+.dropdown kbd{color:var(--muted);font:inherit;font-size:11px}
+.dropdown hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.dropdown .hd{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.row3{display:grid;grid-template-columns:340px 34px 1fr;min-height:0}
+.split{background:var(--line);cursor:row-resize}
+.panel{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--line)}
+.ptabs{display:flex;gap:2px;background:var(--panel2);border-bottom:1px solid var(--line);padding:0 4px;flex:none;overflow:hidden}
+.ptabs button{background:none;border:0;color:var(--muted);padding:7px 10px;cursor:pointer;font:inherit;border-bottom:2px solid transparent;white-space:nowrap}
+.ptabs button.on{color:var(--text);border-bottom-color:var(--acc)}
+.pbody{flex:1;min-height:0;overflow:auto;position:relative}
+.mon{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0d0d0f;position:relative;overflow:hidden}
+.mon canvas,.mon video,.mon img{max-width:100%;max-height:100%;display:block;background:#000}
+.mbar{display:flex;align-items:center;gap:3px;padding:4px 6px;background:var(--panel2);flex:none;flex-wrap:wrap}
+.tc{font:13px ui-monospace,Consolas,monospace;color:#f0c040;min-width:92px}
+.tc.dim{color:var(--muted)}
+.ib{height:26px;min-width:26px;border:0;border-radius:5px;background:none;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit;padding:0 5px}
+.ib:hover{background:var(--line)}.ib.on{background:var(--acc);color:#fff}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.scrub{position:relative;height:16px;background:#111;border-radius:3px;cursor:pointer;flex:1 1 100%;margin:2px 0}
+.scrub .ph{position:absolute;top:0;bottom:0;width:2px;background:#4fa3ff}
+.scrub .io{position:absolute;top:0;bottom:0;background:#7c5cff44}
+select,input,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:inherit}
+input[type=range]{padding:0}
+/* Projekt */
+#binGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px}
+.mi{cursor:pointer;border-radius:6px;padding:4px}
+.mi:hover{background:#ffffff0c}.mi.sel{background:#7c5cff33;outline:1px solid var(--acc)}
+.mi .th{aspect-ratio:16/9;background:#111 center/cover;border-radius:4px;position:relative;overflow:hidden}
+.mi .th span{position:absolute;right:4px;bottom:3px;background:#000a;padding:1px 4px;border-radius:3px;font-size:10px}
+.mi .th i{position:absolute;left:4px;top:3px;font-style:normal;font-size:10px;background:#000a;padding:1px 4px;border-radius:3px}
+.mi b{display:block;font-weight:500;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi small{color:var(--muted)}
+.binbar{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.binbar input{flex:1}
+.empty{color:var(--muted);text-align:center;padding:30px 16px;line-height:1.6}
+.fxlist div.h{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 3px}
+.fxlist div.e{padding:5px 10px 5px 18px;cursor:grab;border-radius:4px;margin:0 4px}
+.fxlist div.e:hover{background:#ffffff10}
+/* Werkzeuge */
+#tools{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+#tools .ib{width:28px;height:28px}
+/* Timeline */
+#tl{display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+#tlHead{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--panel2);border-bottom:1px solid var(--line);flex:none}
+#tlBody{flex:1;display:grid;grid-template-columns:150px 1fr;min-height:0}
+#trkHeads{overflow:hidden;border-right:1px solid var(--line);background:var(--panel2)}
+#trkScroll{overflow:auto;position:relative}
+#ruler{position:sticky;top:0;height:26px;background:var(--panel2);border-bottom:1px solid var(--line);z-index:5;cursor:pointer}
+#ruler canvas{position:absolute;left:0;top:0;height:26px}
+.th0{height:26px;border-bottom:1px solid var(--line)}
+.trow{position:relative;border-bottom:1px solid #2c2d31}
+.trow.v{background:#202126}.trow.a{background:#1e2220}
+.trow.sep{border-bottom:3px solid #3c3e44}
+.thd{display:flex;align-items:center;gap:3px;padding:0 4px;border-bottom:1px solid #2c2d31}
+.thd.sep{border-bottom:3px solid #3c3e44}
+.thd .tgt{width:26px;height:20px;border-radius:3px;border:1px solid var(--line);background:none;color:var(--muted);font:600 10px system-ui;cursor:pointer}
+.thd .tgt.on{background:#4fa3ff;color:#fff;border-color:#4fa3ff}
+.thd .nm{flex:1;color:var(--muted);font-weight:600;padding-left:2px}
+.thd .tb{width:20px;height:20px;border:0;border-radius:3px;background:none;color:var(--muted);cursor:pointer;font:600 10px system-ui}
+.thd .tb.on{background:#555;color:#fff}.thd .tb.m.on{background:#c0392b}.thd .tb.s.on{background:#d4a017;color:#000}
+.clip{position:absolute;top:2px;bottom:2px;border-radius:4px;overflow:hidden;cursor:pointer;border:1px solid #0006;background-repeat:repeat-x;background-size:auto 100%;font-size:10px}
+.clip.v{background-color:var(--v)}.clip.a{background-color:var(--a)}.clip.t{background-color:var(--t)}.clip.g{background-color:#7a6a3a}.clip.adj{background-color:#8a7cc0}
+.clip .lb{position:absolute;left:0;right:0;top:0;padding:1px 4px;background:#0007;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.clip canvas{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - 14px);pointer-events:none}
+.clip.sel{outline:2px solid var(--sel);outline-offset:-2px;z-index:2}
+.clip.off{opacity:.4;filter:grayscale(1)}
+.clip .tr{position:absolute;top:14px;bottom:0;background:repeating-linear-gradient(135deg,#fff5 0 4px,#fff2 4px 8px);pointer-events:none}
+.clip .fx{position:absolute;right:3px;top:0;font-weight:700;color:#ffd23f;pointer-events:none}
+#playhead{position:absolute;top:0;bottom:0;width:1px;background:#4fa3ff;z-index:8;pointer-events:none}
+#playhead::before{content:'';position:absolute;left:-6px;top:0;border:6px solid transparent;border-top:9px solid #4fa3ff}
+#snapLine{position:absolute;top:0;bottom:0;width:1px;background:#ffd23f;z-index:9;pointer-events:none}
+.ghost{position:absolute;border:2px dashed #fff;border-radius:4px;pointer-events:none;z-index:7}
+#marquee{position:absolute;border:1px solid #fff;background:#ffffff18;pointer-events:none;z-index:7}
+/* Effekteinstellungen */
+.ec{padding:8px 10px}
+.ec h4{margin:10px 0 4px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:.05em}
+.prow{display:grid;grid-template-columns:22px 110px 1fr 54px 60px;align-items:center;gap:6px;margin:3px 0}
+.prow input[type=number]{width:54px}
+.kfb{display:flex;gap:1px}.kfb button{width:19px;height:19px;border:0;border-radius:3px;background:#333;color:#ccc;cursor:pointer;font-size:10px;padding:0}
+.kfb button.on{background:var(--acc);color:#fff}
+.sw{width:18px;height:18px;border-radius:3px;border:0;background:#333;color:#999;cursor:pointer;font-size:11px;padding:0}.sw.on{background:var(--acc);color:#fff}
+.fxbox{border:1px solid var(--line);border-radius:6px;margin:6px 0;padding:6px 8px;background:var(--panel2)}
+.btn{background:var(--line);border:0;color:var(--text);padding:5px 9px;border-radius:5px;cursor:pointer;font:inherit}
+.btn:hover{background:#4a4d55}.btn.primary{background:var(--acc);color:#fff}
+#status{display:flex;gap:18px;align-items:center;padding:0 10px;background:var(--panel2);border-top:1px solid var(--line);color:var(--muted)}
+#sHint{margin-left:auto}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:100}
+.hidden{display:none!important}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:380px;max-width:min(760px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #000c}
+.box h2{margin:0 0 12px;font-size:15px}
+.f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;color:var(--muted)}
+.f input[type=number]{width:100px}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:14px}
+.hint{color:var(--muted);font-size:11px}
+#toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:#111;border:1px solid var(--line);padding:8px 14px;border-radius:8px;z-index:200}
+#busy{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:150;font-size:14px}
+#busy>div{background:var(--panel);padding:18px 26px;border-radius:10px;border:1px solid var(--line);min-width:300px;text-align:center}
+#busy progress{width:100%;margin-top:10px}
+#dropHint{position:fixed;inset:10px;border:2px dashed var(--acc);border-radius:12px;display:grid;place-items:center;font-size:18px;color:var(--acc);background:#7c5cff14;pointer-events:none;z-index:90}
+.mixer{display:flex;gap:10px;padding:10px;height:100%}
+.mixer .ch{width:64px;background:var(--panel2);border-radius:6px;display:flex;flex-direction:column;align-items:center;padding:6px;gap:6px}
+.mixer input[type=range]{writing-mode:vertical-lr;direction:rtl;height:110px}
+.meter{width:10px;flex:1;background:#111;border-radius:3px;position:relative;overflow:hidden;min-height:60px}
+.meter div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(#e74c3c,#f1c40f 30%,#2ecc71 60%)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="menubar"><span class="logo">VideoWerk</span></div>
+  <div class="row2">
+    <div class="panel" id="leftTop">
+      <div class="ptabs" data-group="lt"><button class="on" data-p="srcP">Quelle</button><button data-p="ecP">Effekteinstellungen</button><button data-p="mixP">Audiospur-Mixer</button></div>
+      <div id="srcP" class="pbody" style="display:flex;flex-direction:column;overflow:hidden">
+        <div class="mon" id="srcMon"><div class="empty">Doppelklick auf ein Medium im Projekt, um es hier anzusehen.</div></div>
+        <div class="mbar"><div class="scrub" id="srcScrub"><div class="io"></div><div class="ph"></div></div><span class="tc" id="srcTc">00:00:00:00</span><span style="flex:1"></span><span id="srcBtns"></span><span class="tc dim" id="srcDur" style="text-align:right"></span></div>
+      </div>
+      <div id="ecP" class="pbody hidden"><div class="ec" id="ec"><div class="empty">Clip in der Zeitleiste auswählen.</div></div></div>
+      <div id="mixP" class="pbody hidden"><div class="mixer" id="mixer"></div></div>
+    </div>
+    <div class="panel">
+      <div class="ptabs"><button class="on">Programm: <span id="seqName">Sequenz 01</span></button><span style="flex:1"></span><select id="fitSel" title="Zoomstufe" style="margin:4px 2px"><option value="fit">Einpassen</option><option value="1">100 %</option><option value="0.5">50 %</option></select><select id="resSel" title="Wiedergabe-Auflösung" style="margin:4px 2px"><option value="1">Voll</option><option value="0.5" selected>1/2</option><option value="0.25">1/4</option></select></div>
+      <div class="mon" id="progMon"><canvas id="prog"></canvas></div>
+      <div class="mbar"><div class="scrub" id="progScrub"><div class="io"></div><div class="ph"></div></div><span class="tc" id="progTc">00:00:00:00</span><span style="flex:1"></span><span id="progBtns"></span><span class="tc dim" id="progDur" style="text-align:right"></span></div>
+    </div>
+  </div>
+  <div class="split" id="splitter"></div>
+  <div class="row3">
+    <div class="panel">
+      <div class="ptabs" data-group="lb"><button class="on" data-p="binP">Projekt</button><button data-p="browseP">Media-Browser</button><button data-p="fxP">Effekte</button><button data-p="mkP">Marken</button></div>
+      <div id="binP" class="pbody"><div class="binbar"><input id="binSearch" placeholder="🔍 Suchen"><button class="btn" onclick="importDialog()">Importieren</button></div><div id="binGrid"></div></div>
+      <div id="browseP" class="pbody hidden"><div class="binbar"><button class="btn" onclick="browseFolder()">📁 Ordner wählen…</button><span class="hint" id="browsePath"></span></div><div id="browseGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px"></div></div>
+      <div id="fxP" class="pbody hidden"><div class="binbar"><input id="fxSearch" placeholder="🔍 Effekte suchen"></div><div class="fxlist" id="fxList"></div></div>
+      <div id="mkP" class="pbody hidden"><div id="mkList" style="padding:8px"></div></div>
+    </div>
+    <div id="tools"></div>
+    <div id="tl">
+      <div id="tlHead"><b id="tlName">Sequenz 01</b><span class="tc" id="tlTc" title="Klicken zum Eingeben" style="cursor:text">00:00:00:00</span><button class="ib" id="snapBtn" title="Ausrichten (S)">🧲</button><button class="ib" id="linkBtn" title="Verknüpfte Auswahl">🔗</button><button class="ib" title="Marke hinzufügen (M)" onclick="addMarker()">◆</button><span style="flex:1"></span><span class="hint">Zoom</span><input type="range" id="zoomR" min="0" max="100" value="45" style="width:120px"></div>
+      <div id="tlBody"><div id="trkHeads"></div><div id="trkScroll"><div id="ruler"><canvas id="rulerC"></canvas></div><div id="rows"></div><div id="playhead"></div><div id="snapLine" class="hidden"></div></div></div>
+    </div>
+  </div>
+  <div id="status"><span id="sSeq"></span><span id="sSel"></span><span id="sHint"></span></div>
+</div>
+<div id="modal" class="modal hidden"><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row end"><button class="btn" id="mCancel">Abbrechen</button><button class="btn primary" id="mOk">OK</button></div></div></div>
+<div id="busy" class="hidden"><div><div id="busyText">Bitte warten…</div><progress id="busyProg" class="hidden" max="1" value="0"></progress><div class="row end"><button class="btn hidden" id="busyStop">Abbrechen</button></div></div></div>
+<div id="toast" class="hidden"></div><div id="dropHint" class="hidden">Medien hier ablegen zum Importieren</div>
+<input type="file" id="fileIn" class="hidden" multiple>
+<script src="vw-core.js"></script>
+<script src="vw-render.js"></script>
+<script src="vw-timeline.js"></script>
+<script src="vw-panels.js"></script>
+<script src="vw-menu.js"></script>
+<script src="vw-extra.js"></script>
+<script src="wk-scopes.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+</body>
+</html>
