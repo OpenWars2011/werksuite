@@ -20,7 +20,7 @@ table#g{border-collapse:separate;border-spacing:0;table-layout:fixed;color:#111;
  <div id="tabs"></div>
  <div class="status"><span id="sInfo">Bereit</span><span style="flex:1"></span><span id="sAgg"></span></div>
 </div>
-<script src="wk-base.js?v=2"></script><script src="tw-calc.js?v=2"></script>
+<script src="wk-base.js?v=2"></script><script src="tw-calc.js?v=2"></script><script src="tw-xfunc.js?v=2"></script>
 <script>
 const KEY='tabellenwerk',ROWS=200,COLS=30;let book={sheets:[{name:'Tabelle1',cells:{},cw:{},charts:[]}],act:0},fileName='Mappe1';
 let cur={r:0,c:0},anc={r:0,c:0},editing=false,vals=new Map();
@@ -99,5 +99,5 @@ function dupSheet(){H.push('Blatt duplizieren');const n=JSON.parse(JSON.stringif
 function delSheet(){if(book.sheets.length<2)return toast('Mindestens ein Blatt nötig.');if(!confirm(`Blatt „${S().name}“ löschen?`))return;H.push('Blatt löschen');book.sheets.splice(book.act,1);book.act=Math.max(0,book.act-1);build();changed()}
 </script>
 <script src="tw-ui.js?v=2"></script>
-<script src="tw-plus.js?v=9"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+<script src="tw-plus.js?v=9"></script><script src="tw-xfeat.js?v=1"></script><script src="tw-xfeat2.js?v=1"></script><script src="tw-ribbon.js?v=2"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
 </body></html>
