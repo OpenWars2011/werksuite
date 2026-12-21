@@ -297,6 +297,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 [['szP','PixelWerk'],['szD','PDFWerk'],['szV','VideoWerk'],['szF','FotoWerk'],['szK','VektorWerk'],['szM','MotionWerk'],['szTextWerk','TextWerk'],['szTabellenWerk','TabellenWerk'],['szFolienWerk','FolienWerk'],['szKlangWerk','KlangWerk'],['szLayoutWerk','LayoutWerk'],['szProtoWerk','ProtoWerk'],['szTrickWerk','TrickWerk'],['szCADWerk','CADWerk'],['szMaterialWerk','MaterialWerk'],['szTexturWerk','TexturWerk'],['szA','WerkSuite']].forEach(([id,n])=>fetch('downloads/'+n+'.zip',{method:'HEAD'}).then(r=>{const l=+r.headers.get('content-length');if(l)$('#'+id).textContent+=' · '+kb(l)}).catch(()=>{}));
 </script>
-<script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+<script src="wk-pro.js?v=2"></script><script src="wk-tessera.js?v=1"></script><script src="wk-plus.js?v=8"></script>
 </body>
 </html>
