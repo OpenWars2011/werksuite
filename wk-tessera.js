@@ -33,9 +33,20 @@
       if (!r.ok) throw new Error(t.error_description || 'Anmeldung abgelehnt');
       const u = await (await fetch(`${TESSERA}/oauth/userinfo`, { headers: { Authorization: 'Bearer ' + t.access_token } })).json();
       if (!u.sub) throw new Error('Keine Nutzerdaten');
-      set(KEY, { email: u.email, sub: u.sub, plan: u.tessera?.aktienkompass?.plan || 'free', at: Date.now() });
+      set(KEY, { email: u.email, sub: u.sub, plan: u.tessera?.aktienkompass?.plan || 'free', plus: !!u.tessera?.plus, at: Date.now() });
+      // Tessera Plus enthält WerkSuite Pro: Aktienkompass schickt einen signierten Lizenzschlüssel mit (wird wie jeder andere offline geprüft)
+      const lic = u.tessera?.werksuite?.license;
+      let proMsg = '';
+      if (lic && window.WKPRO) {
+        const info = await window.WKPRO.verify(lic);
+        if (info && !info.abgelaufen) {
+          localStorage.setItem('werksuite-lizenz', lic);
+          try { new BroadcastChannel('werksuite').postMessage({ t: 'pro' }); } catch {}
+          proMsg = ' · Tessera Plus: WerkSuite Pro ist aktiv' + (info.x ? ' bis ' + new Date(info.x).toLocaleDateString('de-CH') : '') + ' ★';
+        }
+      }
       fetch(`${TESSERA}/oauth/revoke`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: t.refresh_token || '' }) }).catch(() => {});
-      say('Angemeldet mit Tessera ID: ' + u.email);
+      say('Angemeldet mit Tessera ID: ' + u.email + proMsg);
     } catch (e) {
       say('Tessera ID ist gerade nicht erreichbar. Bitte später noch einmal versuchen.');
     }
@@ -60,6 +71,7 @@
     }
   }
 
+  window.WKTESSERA = { login: () => start().catch(() => say('Die Anmeldung konnte nicht gestartet werden.')) };
   const q = new URLSearchParams(location.search);
   const go = () => { draw(); if (q.has('code') || q.has('error')) finish(q); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();

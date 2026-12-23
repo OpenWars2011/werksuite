@@ -99,5 +99,5 @@ function dupSheet(){H.push('Blatt duplizieren');const n=JSON.parse(JSON.stringif
 function delSheet(){if(book.sheets.length<2)return toast('Mindestens ein Blatt nötig.');if(!confirm(`Blatt „${S().name}“ löschen?`))return;H.push('Blatt löschen');book.sheets.splice(book.act,1);book.act=Math.max(0,book.act-1);build();changed()}
 </script>
 <script src="tw-ui.js?v=2"></script>
-<script src="tw-plus.js?v=9"></script><script src="tw-xfeat.js?v=1"></script><script src="tw-xfeat2.js?v=1"></script><script src="tw-ribbon.js?v=2"></script><script src="wk-pro.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+<script src="tw-plus.js?v=9"></script><script src="tw-xfeat.js?v=1"></script><script src="tw-xfeat2.js?v=1"></script><script src="tw-ribbon.js?v=2"></script><script src="wk-pro.js?v=3"></script><script src="wk-plus.js?v=8"></script>
 </body></html>
