@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head><script src="wk-idbfix.js?v=2"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meine Dateien – WerkSuite</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f0d10">
+<style>
+:root{--bg:#0f0d10;--card:#17141a;--card2:#1d1920;--line:#2c2630;--text:#f3eff2;--muted:#a59aa3;--acc:#ff7a1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0f0d10ee;backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:10px}header h1 a{color:var(--muted);font-weight:400;font-size:14px}
+input[type=search]{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;width:260px;font:inherit}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;white-space:nowrap}.btn:hover{border-color:#4a4050}.btn.pri{background:linear-gradient(135deg,#ff7a1a,#ff4d4d);border:0;color:#fff;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.filters button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:4px 12px;cursor:pointer;font:13px inherit}.filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}.card:hover{transform:translateY(-2px);border-color:#4a4050}
+.thumb{height:120px;display:flex;align-items:center;justify-content:center;font:800 38px system-ui;color:#fff;position:relative}.thumb small{position:absolute;left:10px;bottom:8px;font:600 11px system-ui;background:#0006;padding:2px 8px;border-radius:10px}
+.body{padding:12px 14px;flex:1}.body b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.body .m{color:var(--muted);font-size:12.5px}.acts{display:flex;gap:6px;padding:0 14px 14px}.acts .btn{padding:5px 10px;font-size:13px}.acts .btn:first-child{flex:1;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:70px 20px;border:1px dashed var(--line);border-radius:14px}.stat{color:var(--muted);font-size:13px;margin:-6px 0 16px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:28px;color:var(--muted);font-size:13.5px}.note b{color:var(--text)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#7c5cff;color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header>
+  <h1>📁 Meine Dateien <a href="index.html">← WerkSuite</a></h1>
+  <input type="search" id="q" placeholder="Projekte durchsuchen …">
+  <button class="btn" id="imp" title="Sicherungsdatei (.werksuite) einlesen">⬆ Sicherung laden</button>
+  <button class="btn pri" id="exp" title="Alle Projekte, Versionen und Einstellungen als eine Datei herunterladen">⬇ Alles sichern</button>
+</header>
+<main>
+  <div class="filters" id="filters"></div>
+  <div class="stat" id="stat"></div>
+  <div class="grid" id="grid"></div>
+  <div class="note"><b>Wo liegen meine Dateien?</b> Nur in diesem Browser auf diesem Gerät – nichts geht in eine Cloud. Wenn du den Browserverlauf ganz löschst, sind auch die Projekte weg. Darum ab und zu <b>„Alles sichern“</b> drücken: Du bekommst eine einzige Datei, die du auf einem anderen Gerät mit <b>„Sicherung laden“</b> wieder einliest.</div>
+</main>
+<div id="toast"></div>
+<script>
+const APPS={PixelWerk:['#ff7a1a','#ff4d4d','Px'],PDFWerk:['#e11d48','#be123c','Pd'],VideoWerk:['#6366f1','#8b5cf6','Vi'],FotoWerk:['#0ea5e9','#2563eb','Fo'],VektorWerk:['#f59e0b','#ea580c','Ve'],MotionWerk:['#a78bfa','#ec4899','Mo'],TextWerk:['#2b6cf0','#60a5fa','Tx'],TabellenWerk:['#1f9d55','#4ade80','Tb'],FolienWerk:['#e8590c','#fbbf24','Fl'],KlangWerk:['#0ca678','#38d9a9','Kl'],LayoutWerk:['#d6336c','#f472b6','La'],ProtoWerk:['#0ea5e9','#6366f1','Pr'],TrickWerk:['#eab308','#f97316','Tr'],CADWerk:['#3b82f6','#22d3ee','CA'],MaterialWerk:['#14b8a6','#a3e635','Ma'],TexturWerk:['#ef4444','#f59e0b','3D']};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)};
+const openDB=(n,v)=>new Promise((res,rej)=>{const r=v?indexedDB.open(n,v):indexedDB.open(n);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blockiert – bitte offene WerkSuite-Apps schließen'))});
+const req=q=>new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function dbNames(){try{return(await indexedDB.databases()).map(d=>d.name).filter(Boolean)}catch(e){return['werksuite-apps','vektorwerk','motionwerk','videowerk','fotowerk','pdfwerk','werksuite-versionen','werksuite-shelf']}}
+async function rows(db,store){const t=db.transaction(store),s=t.objectStore(store);const [keys,vals]=await Promise.all([req(s.getAllKeys()),req(s.getAll())]);return keys.map((k,i)=>[k,vals[i]])}
+const appOfKey=k=>Object.keys(APPS).find(a=>String(k).toLowerCase().startsWith(a.toLowerCase()));
+const nameOf=v=>{if(!v||typeof v!=='object')return'';if(typeof v==='string')try{v=JSON.parse(v)}catch(e){return''}return v.fileName||v.name||v.title||v.d?.name||v.doc?.name||''};
+function sizeOf(v,seen=0){if(v==null)return 0;if(v instanceof Blob)return v.size;if(ArrayBuffer.isView(v))return v.byteLength;if(v instanceof ArrayBuffer)return v.byteLength;if(typeof v==='string')return v.length;if(typeof v!=='object'||seen>6)return 8;let n=0;for(const k in v)n+=sizeOf(v[k],seen+1);return n}
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const when=t=>{if(!t)return'Zeit unbekannt';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'Heute, '+hm:d.toLocaleDateString('de-CH',{day:'numeric',month:'short',year:'numeric'})+', '+hm};
+let items=[],filt='Alle';
+async function load(){items=[];const names=await dbNames();const ver={};
+  if(names.includes('werksuite-versionen')){try{const d=await openDB('werksuite-versionen');for(const [,v] of await rows(d,'v')){const id=v.db+'/'+v.store+'/'+v.key;ver[id]=Math.max(ver[id]||0,v.t);ver['n:'+id]=(ver['n:'+id]||0)+1}d.close()}catch(e){}}
+  const add=(app,db,store,key,val,label)=>{const id=db+'/'+store+'/'+key;items.push({app,db,store,key,name:label||nameOf(val)||'Unbenannt',size:sizeOf(val),t:ver[id]||val?.date||0,nver:ver['n:'+id]||0})};
+  if(names.includes('werksuite-apps')){try{const d=await openDB('werksuite-apps');for(const [k,v] of await rows(d,'kv')){const a=appOfKey(k);if(a&&k.toLowerCase()===a.toLowerCase())add(a,'werksuite-apps','kv',k,v)}d.close()}catch(e){}}
+  for(const [db,store,app] of [['vektorwerk','d','VektorWerk'],['motionwerk','d','MotionWerk'],['videowerk','proj','VideoWerk']])if(names.includes(db)){try{const d=await openDB(db);if(d.objectStoreNames.contains(store)){for(const [k,v] of await rows(d,store))if(k==='auto')add(app,db,store,k,v,nameOf(v)||'Letztes Projekt')}d.close()}catch(e){}}
+  if(names.includes('fotowerk')){try{const d=await openDB('fotowerk');if(d.objectStoreNames.contains('photos'))for(const [k,v] of await rows(d,'photos'))add('FotoWerk','fotowerk','photos',k,v,v.name||'Foto');d.close()}catch(e){}}
+  if(names.includes('pdfwerk')){try{const d=await openDB('pdfwerk');if(d.objectStoreNames.contains('recent'))for(const [k,v] of await rows(d,'recent'))add('PDFWerk','pdfwerk','recent',k,v,v.name||k);d.close()}catch(e){}}
+  render()}
+function render(){const q=$('#q').value.trim().toLowerCase();const apps=['Alle',...new Set(items.map(i=>i.app))];if(!apps.includes(filt))filt='Alle';
+  $('#filters').innerHTML=apps.map(a=>`<button class="${a===filt?'on':''}" data-f="${a}">${a}${a==='Alle'?' ('+items.length+')':''}</button>`).join('');
+  const list=items.filter(i=>(filt==='Alle'||i.app===filt)&&(!q||(i.name+' '+i.app).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
+  $('#stat').textContent=items.length?`${list.length} von ${items.length} Projekten · zusammen ${kb(items.reduce((s,i)=>s+i.size,0))}`:'';
+  $('#grid').innerHTML=list.length?list.map((i,n)=>{const [c1,c2,ab]=APPS[i.app]||['#555','#333','?'];return`<div class="card"><a class="thumb" href="${i.app}.html" style="background:linear-gradient(135deg,${c1},${c2})">${ab}<small>${i.app}</small></a>
+    <div class="body"><b title="${esc(i.name)}">${esc(i.name)}</b><div class="m">${when(i.t)} · ${kb(i.size)}${i.nver?` · ${i.nver} Version${i.nver>1?'en':''}`:''}</div></div>
+    <div class="acts"><a class="btn" href="${i.app}.html">Öffnen</a><button class="btn" data-del="${items.indexOf(i)}" title="Projekt löschen">🗑</button></div></div>`}).join('')
+   :`<div class="empty" style="grid-column:1/-1">${items.length?'Nichts gefunden.':'Noch keine Projekte.<br>Öffne eine App von der <a href="index.html#apps" style="text-decoration:underline">Startseite</a> – deine Arbeit erscheint dann automatisch hier.'}</div>`}
+$('#filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;render()}};$('#q').oninput=render;
+$('#grid').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=items[+b.dataset.del];if(!confirm(`„${i.name}“ (${i.app}) wirklich löschen?\n\nTipp: Vorher „Alles sichern“, dann kannst du es zurückholen.`))return;
+  const d=await openDB(i.db);await new Promise((res,rej)=>{const t=d.transaction(i.store,'readwrite');t.objectStore(i.store).delete(i.key);t.oncomplete=res;t.onerror=()=>rej(t.error)});d.close();toast('Gelöscht');load()};
+/* ---------- Sicherung: alle Datenbanken + Einstellungen in eine Datei ---------- */
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+async function enc(v){if(v==null||typeof v!=='object')return v;if(v instanceof Blob)return{__wk:'blob',type:v.type,name:v.name,d:b64(await v.arrayBuffer())};if(v instanceof ArrayBuffer)return{__wk:'ab',d:b64(v)};
+  if(ArrayBuffer.isView(v))return{__wk:'ta',c:v.constructor.name,d:b64(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength))};if(v instanceof Date)return{__wk:'date',d:v.getTime()};
+  if(typeof ImageData!=='undefined'&&v instanceof ImageData)return{__wk:'img',w:v.width,h:v.height,d:b64(v.data.buffer)};if(v instanceof Map)return{__wk:'map',d:await enc([...v])};if(v instanceof Set)return{__wk:'set',d:await enc([...v])};
+  if(Array.isArray(v)){const o=[];for(const x of v)o.push(await enc(x));return o}const o={};for(const k of Object.keys(v))o[k]=await enc(v[k]);return o}
+function dec(v){if(v==null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(dec);switch(v.__wk){case'blob':return v.name?new File([unb64(v.d)],v.name,{type:v.type}):new Blob([unb64(v.d)],{type:v.type});case'ab':return unb64(v.d);case'ta':return new (globalThis[v.c]||Uint8Array)(unb64(v.d));case'date':return new Date(v.d);
+  case'img':return new ImageData(new Uint8ClampedArray(unb64(v.d)),v.w,v.h);case'map':return new Map(dec(v.d));case'set':return new Set(dec(v.d))}const o={};for(const k of Object.keys(v))o[k]=dec(v[k]);return o}
+$('#exp').onclick=async()=>{const btn=$('#exp');btn.disabled=true;btn.textContent='⏳ Sichere …';try{const out={format:'werksuite-backup',v:1,date:new Date().toISOString(),dbs:{},ls:{}};
+  for(const n of await dbNames()){const d=await openDB(n),S={};for(const s of d.objectStoreNames){const st=d.transaction(s).objectStore(s);S[s]={keyPath:st.keyPath,autoIncrement:st.autoIncrement,indexes:[...st.indexNames].map(x=>{const i=st.index(x);return{n:x,k:i.keyPath,u:i.unique}}),rows:await enc(await rows(d,s))}}out.dbs[n]={version:d.version,stores:S};d.close()}
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='werksuite-lizenz')out.ls[k]=localStorage.getItem(k)}
+  const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`WerkSuite-Sicherung-${new Date().toISOString().slice(0,10)}.werksuite`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Sicherung heruntergeladen ('+kb(blob.size)+')')}
+  catch(e){alert('Sicherung fehlgeschlagen: '+e.message)}btn.disabled=false;btn.textContent='⬇ Alles sichern'};
+$('#imp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.werksuite,.json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const B=JSON.parse(await f.text());if(B.format!=='werksuite-backup')throw new Error('Das ist keine WerkSuite-Sicherung.');
+  if(!confirm(`Sicherung vom ${new Date(B.date).toLocaleString('de-CH')} laden?\n\nProjekte mit gleichem Namen werden überschrieben, andere bleiben erhalten. Schließe vorher alle offenen WerkSuite-Apps.`))return;
+  for(const [n,D] of Object.entries(B.dbs)){let d=await openDB(n);const missing=Object.keys(D.stores).filter(s=>!d.objectStoreNames.contains(s));
+   if(missing.length){const v=Math.max(d.version+1,D.version);d.close();d=await new Promise((res,rej)=>{const r=indexedDB.open(n,v);r.onupgradeneeded=()=>{for(const s of missing){const S=D.stores[s],st=r.result.createObjectStore(s,{keyPath:S.keyPath??undefined,autoIncrement:S.autoIncrement});for(const x of S.indexes||[])st.createIndex(x.n,x.k,{unique:x.u})}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blockiert – bitte offene WerkSuite-Apps schließen'))})}
+   for(const [s,S] of Object.entries(D.stores)){const rs=dec(S.rows);await new Promise((res,rej)=>{const t=d.transaction(s,'readwrite'),st=t.objectStore(s);for(const [k,v] of rs)st.keyPath!=null?st.put(v):st.put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}d.close()}
+  for(const [k,v] of Object.entries(B.ls||{}))localStorage.setItem(k,v);toast('Sicherung geladen');load()}catch(e){alert('Laden fehlgeschlagen: '+e.message)}};i.click()};
+load();
+</script>
+</body>
+</html>

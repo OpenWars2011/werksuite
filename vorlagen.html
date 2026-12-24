@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head><script src="wk-idbfix.js?v=2"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vorlagen – WerkSuite</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f0d10">
+<style>
+:root{--bg:#0f0d10;--card:#17141a;--card2:#1d1920;--line:#2c2630;--text:#f3eff2;--muted:#a59aa3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0f0d10ee;backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:10px}header h1 a{color:var(--muted);font-weight:400;font-size:14px}header nav a{color:var(--muted);font-size:14px;margin-left:14px}header nav a:hover{color:var(--text)}
+input[type=search]{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;width:260px;font:inherit}
+main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.lead{color:var(--muted);margin:0 0 18px}.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}.filters button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:4px 12px;cursor:pointer;font:13px inherit}.filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+h2{font-size:17px;margin:26px 0 12px;display:flex;align-items:center;gap:10px}h2 i{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font:800 11px system-ui;color:#fff;font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,border-color .15s;text-align:left;color:inherit;font:inherit;padding:0}.card:hover{transform:translateY(-3px);border-color:#5a4d60}
+.pv{height:150px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.pv svg{max-width:86%;max-height:86%;box-shadow:0 6px 18px #0006;border-radius:3px}.pv .em{font-size:54px;filter:drop-shadow(0 6px 10px #0005)}.pv .paper{background:#fff;width:96px;height:126px;border-radius:3px;box-shadow:0 6px 18px #0006;display:flex;align-items:center;justify-content:center;font-size:40px}.pv .slide{background:#fff;width:160px;height:90px;border-radius:4px;box-shadow:0 6px 18px #0006;display:flex;align-items:center;justify-content:center;font-size:36px}
+.pro{position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font:700 10.5px system-ui;padding:2px 8px;border-radius:10px}
+.cb{padding:10px 14px 13px}.cb b{display:block}.cb span{color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 Vorlagen <a href="index.html">← WerkSuite</a></h1>
+  <input type="search" id="q" placeholder="Vorlage suchen …">
+  <nav><a href="dateien.html">📁 Meine Dateien</a></nav>
+</header>
+<main>
+  <p class="lead">Klick auf eine Vorlage öffnet sie in der passenden App. Dein bisheriges Projekt geht nicht verloren: Es landet vorher im Versionsverlauf (Datei › Versionsverlauf).</p>
+  <div class="filters" id="filters"></div>
+  <div id="out"></div>
+</main>
+<script src="wk-vorlagen.js?v=1"></script>
+<script>
+const COL={TextWerk:['#2b6cf0','#60a5fa','Tx'],TabellenWerk:['#1f9d55','#4ade80','Tb'],FolienWerk:['#e8590c','#fbbf24','Fl'],LayoutWerk:['#d6336c','#f472b6','La'],VektorWerk:['#f59e0b','#ea580c','Ve'],CADWerk:['#3b82f6','#22d3ee','CA'],ProtoWerk:['#0ea5e9','#6366f1','Pr']};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CAT=WerkVorlagen.CAT;let filt=decodeURIComponent(location.hash.slice(1))||'Alle';if(filt!=='Alle'&&!COL[filt])filt='Alle';
+function pv(t){const [a,b]=COL[t.app];if(t.svg)return t.svg.replace('<svg ','<svg style="width:auto;height:auto" ');const box={TextWerk:'paper',LayoutWerk:'paper',FolienWerk:'slide',TabellenWerk:'slide'}[t.app];return box?`<div class="${box}">${t.ic}</div>`:`<span class="em">${t.ic}</span>`}
+function render(){const q=document.querySelector('#q').value.trim().toLowerCase();const apps=['Alle',...Object.keys(COL)];
+  document.querySelector('#filters').innerHTML=apps.map(a=>`<button class="${a===filt?'on':''}" data-f="${a}">${a}${a==='Alle'?' ('+CAT.length+')':''}</button>`).join('');
+  let h='';for(const app of Object.keys(COL)){if(filt!=='Alle'&&filt!==app)continue;const L=CAT.filter(t=>t.app===app&&(!q||(t.n+' '+t.d+' '+t.app).toLowerCase().includes(q)));if(!L.length)continue;const [a,b,ab]=COL[app];
+   h+=`<h2><i style="background:linear-gradient(135deg,${a},${b})">${ab}</i>${app}</h2><div class="grid">`+L.map(t=>`<a class="card" href="${app}.html?vorlage=${encodeURIComponent(t.n)}"><div class="pv" style="background:linear-gradient(135deg,${a}33,${b}22)">${pv(t)}${t.pro?'<span class="pro">PRO</span>':''}</div><div class="cb"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div></a>`).join('')+'</div>'}
+  document.querySelector('#out').innerHTML=h||'<p class="lead">Keine Vorlage gefunden.</p>'}
+document.querySelector('#filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;history.replaceState(null,'',filt==='Alle'?location.pathname:'#'+filt);render()}};document.querySelector('#q').oninput=render;render();
+</script>
+</body>
+</html>

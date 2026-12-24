@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><script src="wk-idbfix.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TextWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<html lang="de"><head><script src="wk-idbfix.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TextWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
 <style>
 .rib{display:flex;gap:10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;flex:none}.grp{display:flex;gap:3px;align-items:center;padding-right:10px;border-right:1px solid #3d3d46}.grp:last-child{border:0}
 .rib select{height:28px}#fontS{width:150px}#sizeS{width:58px}#styleS{width:130px}
@@ -100,5 +100,10 @@ menus(()=>[
  ['Hilfe',[['Über TextWerk',()=>dialog('TextWerk','<p>Textverarbeitung der WerkSuite. Öffnet und speichert Word-Dateien (.docx), exportiert PDF über die Druckfunktion. Läuft komplett lokal im Browser.</p>',{noCancel:true})]]]],'TextWerk','#2b6cf0');
 keyFilter=(e,c,typing)=>{if(['Strg+B','Strg+I','Strg+U'].includes(c)){H.push('Format');return}};
 (async()=>{const d=await kvGet(KEY);if(d&&d.html){P.innerHTML=d.html;docName=d.name||docName;if(d.m){margins=d.m}}else P.innerHTML='<h1>Willkommen bei TextWerk</h1><p>Schreibe hier dein Dokument. Formatiere mit der Leiste oben, füge über <b>Einfügen</b> Tabellen, Bilder und ein Inhaltsverzeichnis ein und speichere als <b>Word-Datei</b> oder <b>PDF</b>.</p><p><br></p>';applyMargins();changed();setZoom(1)})();
-</script><script src="te-plus.js?v=9"></script><script src="te-xfeat.js?v=1"></script><script src="te-xfeat2.js?v=1"></script><script src="te-ribbon.js?v=1"></script><script src="wk-pro.js?v=3"></script><script src="wk-plus.js?v=8"></script>
+</script><script src="te-plus.js?v=9"></script><script src="te-xfeat.js?v=1"></script><script src="te-xfeat2.js?v=1"></script><script src="te-ribbon.js?v=1"></script><script src="wk-ki.js?v=2"></script>
+<script src="wk-schreiben.js?v=1"></script>
+<script src="te-ki.js?v=1"></script>
+<script src="wk-versionen.js?v=3"></script>
+<script src="wk-vorlagen.js?v=1"></script>
+<script src="wk-pro.js?v=3"></script><script src="wk-plus.js?v=8"></script>
 </body></html>

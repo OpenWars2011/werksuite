@@ -1,0 +1,14 @@
+/* PixelWerk – Hintergrund entfernen mit KI (zusätzlich zur bisherigen Farb-Methode) */
+const removeBackgroundFarbe=removeBackground;
+removeBackground=function(){if(window.WKPRO&&!WKPRO.need('Hintergrund entfernen'))return;const l=L();if(!l||!l.canvas)return toast('Bitte eine Bildebene wählen.');if(l.text)return toast('Textebene zuerst rastern.');
+  dialog('Hintergrund entfernen',`<p style="margin-top:0">Wie soll der Hintergrund gefunden werden?</p>
+  <label class="f" style="display:block;margin:6px 0"><span><input type="radio" name="bgK" value="object" checked> <b>KI – alle Motive</b> (genau, Produkte, Tiere, Personen)</span><span class="hint" style="display:block;margin-left:22px">Beim ersten Mal ${WerkKI.BG.object.size} Download, danach offline</span></label>
+  <label class="f" style="display:block;margin:6px 0"><span><input type="radio" name="bgK" value="person"> <b>KI – Personen</b> (schnell, für Porträts)</span><span class="hint" style="display:block;margin-left:22px">Beim ersten Mal ${WerkKI.BG.person.size} Download</span></label>
+  <label class="f" style="display:block;margin:6px 0"><span><input type="radio" name="bgK" value="farbe"> <b>Farbe</b> (ohne KI, für einfarbigen Hintergrund)</span></label>
+  <label class="f" style="margin-top:10px"><span><input type="checkbox" id="bgKM" checked> Als Ebenenmaske (nicht-destruktiv)</span></label>
+  <p class="hint">🔒 Die KI läuft in deinem Browser. Dein Bild wird nirgends hochgeladen.</p>`,{okText:'Weiter',onOk:()=>{const k=document.querySelector('input[name=bgK]:checked').value,asMask=$('#bgKM').checked;if(k==='farbe'){setTimeout(removeBackgroundFarbe,0);return}setTimeout(()=>kiBg(l,k,asMask),0)}})};
+async function kiBg(l,kind,asMask){WerkKI.show('Hintergrund entfernen');try{const m=await WerkKI.segment(l.canvas,kind);WerkKI.msg('Fertig',1);pushHistory('Hintergrund entfernen (KI)');
+   if(asMask){l.mask=m;l.maskOn=true}else{const x=l.canvas.getContext('2d');x.globalCompositeOperation='destination-in';x.drawImage(alphaFrom(m),0,0);x.globalCompositeOperation='source-over'}refresh();toast(asMask?'Hintergrund per Ebenenmaske ausgeblendet – Reste mit dem Pinsel auf der Maske korrigieren.':'Hintergrund entfernt.')}
+  catch(e){console.error(e);alert('KI-Hintergrund fehlgeschlagen: '+e.message+'\n\nTipp: Probiere die Methode „Farbe“ – sie braucht keine KI.')}finally{WerkKI.hide()}}
+/* Menüpunkt (wurde beim Laden fest mit der alten Funktion verknüpft) auf die neue Funktion umstellen */
+addEventListener('load',()=>{document.querySelectorAll('.menu .dropdown button').forEach(b=>{if(/^Hintergrund entfernen/.test((b.querySelector('span')||b).textContent.trim())){const n=b.cloneNode(true);n.onclick=e=>{e.stopPropagation();document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));removeBackground()};b.replaceWith(n)}})});
