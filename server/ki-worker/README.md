@@ -1,0 +1,52 @@
+# WerkSuite Online-KI – Server einrichten
+
+Dieser kleine Server (Cloudflare Worker) verbindet „KI-Schreiben“ in den WerkSuite-Apps mit Claude.
+Er prüft die Pro-Lizenz, zählt ein Monatskontingent pro Lizenz (Standard 300 Aufträge, Schullizenz 3000)
+und begrenzt auf 10 Aufträge pro Minute. **Der API-Schlüssel liegt nur auf dem Server, nie in den App-Dateien.**
+
+## Was du brauchst
+
+1. **Anthropic-Konto mit Guthaben:** https://platform.claude.com. Dafür muss man volljährig sein, also eventuell ein Elternteil.
+   Dort unter „API Keys“ einen Schlüssel erstellen. Den Schlüssel niemandem schicken und nirgends in Dateien speichern.
+2. **Cloudflare-Konto (gratis):** https://dash.cloudflare.com
+3. **Node.js** (ist bei dir installiert)
+
+## Einrichten (einmalig)
+
+Im Terminal in diesem Ordner (`server\ki-worker`):
+
+```powershell
+npm install
+npx wrangler login
+npx wrangler kv namespace create KV
+```
+
+Die angezeigte `id` in `wrangler.toml` bei `HIER_KV_ID_EINTRAGEN` einsetzen. Dann den API-Schlüssel als Geheimnis hinterlegen
+(er wird abgefragt und verschlüsselt bei Cloudflare gespeichert, nicht in einer Datei):
+
+```powershell
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler deploy
+```
+
+`deploy` zeigt eine Adresse wie `https://werksuite-ki.DEINNAME.workers.dev`.
+Diese in `wk-pro.js` ganz oben bei `kiServer:''` eintragen, z. B. `kiServer:'https://werksuite-ki.DEINNAME.workers.dev'`.
+Danach die Website wie gewohnt hochladen. Pro-Kunden sehen bei KI-Schreiben dann „Online (Pro, beste Qualität)“.
+
+## Einstellungen (`wrangler.toml`)
+
+| Wert | Bedeutung |
+|---|---|
+| `MODEL` | `claude-haiku-5-5` (günstig, ca. $0.10 / $0.50 pro Million Tokens Ein-/Ausgabe) |
+| `EFFORT` | `low` – schnell und günstig, reicht für Umformulieren/Korrigieren |
+| `QUOTA` / `QUOTA_SCHULE` | Online-Aufträge pro Monat und Lizenz |
+| `ALLOWED_ORIGINS` | Woher Anfragen kommen dürfen (Website und installierte Apps = `null`) |
+
+Kosten grob: ein Auftrag ≈ 1'000 Tokens rein, 500 raus ≈ **$0.0004**. 300 Aufträge ≈ $0.12 pro Pro-Kunde und Monat.
+Im Anthropic-Konto unbedingt ein **Ausgabenlimit** setzen (Settings › Limits).
+
+## Datenschutz
+
+Mit der Online-KI verlassen Texte das Gerät (Server → Anthropic). Die App weist darauf hin. Bitte auch die
+Datenschutzerklärung (`rechtliches.html`) ergänzen: Empfänger Cloudflare (Server) und Anthropic (KI), Zweck „Bearbeitung des
+Schreibauftrags“, keine Speicherung der Texte auf dem WerkSuite-Server (nur Zähler pro Lizenz).

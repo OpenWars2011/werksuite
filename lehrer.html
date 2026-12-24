@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head><script src="wk-idbfix.js?v=2"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Für Lehrpersonen – WerkSuite</title>
+<style>
+:root{--bg:#0f0d10;--card:#17141a;--card2:#1d1920;--line:#2c2630;--text:#f3eff2;--muted:#a59aa3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}header h1{font-size:20px;margin:0;flex:1}header a{color:var(--muted);text-decoration:none;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 60px;display:grid;gap:18px}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}.box h2{margin:0 0 6px;font-size:17px}.muted{color:var(--muted);font-size:13.5px}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}.btn.go{background:linear-gradient(135deg,#14b8a6,#0ea5e9);border:0;color:#fff;font-weight:600}.btn:disabled{opacity:.5}
+input,textarea{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:14px inherit;width:100%}
+.code{font:800 40px ui-monospace,monospace;letter-spacing:6px;color:#5eead4}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}td .btn{padding:4px 10px;font-size:13px}
+.ok{color:#86efac}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:6px}.dot.on{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
+</style>
+</head>
+<body>
+<header><h1>🏫 Für Lehrpersonen</h1><a href="schule.html">WerkSuite für Schulen</a><a href="index.html">← WerkSuite</a></header>
+<main>
+ <div class="box"><h2>📥 Abgaben einsammeln</h2><p class="muted">Starte eine Abgabe und schreibe den Code an die Tafel. Die Schüler:innen wählen in ihrer App <b>Datei › Abgeben…</b>, und die Projekte landen direkt hier – ohne Cloud, ohne Konten, ohne E-Mail. Diese Seite muss dafür geöffnet bleiben.</p>
+  <div class="row" style="margin-top:10px"><input id="titel" placeholder="Titel der Abgabe, z. B. „Plakat Klasse 2b“" style="max-width:360px"><button class="btn go" id="start">Abgabe starten</button><span id="st" class="muted"><span class="dot"></span>geschlossen</span></div>
+  <div id="codeBox" style="display:none;margin-top:14px"><div class="muted">Abgabe-Code</div><div class="code" id="code"></div><div class="row"><button class="btn" id="stop">Abgabe schließen</button><span class="muted" id="cnt"></span></div></div></div>
+ <div class="box"><div class="row" style="justify-content:space-between"><h2>Eingegangene Abgaben</h2><div class="row"><button class="btn" id="zip">Alle als ZIP</button><button class="btn" id="clear">Liste leeren</button></div></div>
+  <table><thead><tr><th>Name</th><th>App</th><th>Datei</th><th>Zeit</th><th></th></tr></thead><tbody id="list"><tr><td colspan="5" class="muted">Noch keine Abgaben.</td></tr></tbody></table>
+  <p class="muted">Abgaben werden in diesem Browser gespeichert, bis du die Liste leerst. „Öffnen“ lädt ein Projekt in die passende App (dein eigener Stand dort landet vorher im Versionsverlauf).</p></div>
+ <div class="box"><h2>🔑 Schullizenz an die Klasse verteilen</h2><p class="muted">Füge den Schullizenz-Schlüssel ein. Daraus wird ein Link: Wer ihn öffnet, hat WerkSuite Pro ohne Werbung – ohne Konto.</p>
+  <textarea id="key" rows="2" placeholder="Schlüssel einfügen …"></textarea><div class="row" style="margin-top:8px"><button class="btn go" id="mk">Link erstellen</button><span id="km" class="muted"></span></div>
+  <input id="link" readonly style="margin-top:8px;display:none"></div>
+</main>
+<script src="wk-pro.js?v=5"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DB=()=>new Promise((res,rej)=>{const r=indexedDB.open('werksuite-abgaben',1);r.onupgradeneeded=()=>r.result.createObjectStore('a',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(m,f)=>{const d=await DB();return new Promise((res,rej)=>{const t=d.transaction('a',m);let out;const q=f(t.objectStore('a'));if(q)q.onsuccess=()=>out=q.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})};
+let peer=null,items=[];
+async function list(){items=(await tx('readonly',s=>s.getAll()))||[];items.sort((a,b)=>b.zeit-a.zeit);$('#cnt').textContent=items.length+' Abgabe(n)';
+  $('#list').innerHTML=items.length?items.map(a=>`<tr><td><b>${esc(a.name)}</b>${a.titel?`<div class="muted">${esc(a.titel)}</div>`:''}</td><td>${esc(a.app)}</td><td>${esc(a.datei)} <span class="muted">(${Math.max(1,Math.round(a.groesse/1024))} KB)</span></td><td>${new Date(a.zeit).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}</td><td class="row" style="gap:6px"><button class="btn" data-dl="${a.id}">⬇</button>${/\.werkabgabe$/.test(a.datei)?`<button class="btn" data-op="${a.id}">Öffnen</button>`:''}<button class="btn" data-rm="${a.id}">🗑</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">Noch keine Abgaben.</td></tr>'}
+const lib=()=>window.Peer?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';s.onload=res;s.onerror=()=>rej(new Error('Keine Internetverbindung.'));document.head.append(s)});
+const mkCode=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+$('#start').onclick=async()=>{$('#start').disabled=true;try{await lib();let code=mkCode();peer=new Peer('werksuite-abgabe-'+code.toLowerCase());await new Promise((res,rej)=>{peer.on('open',res);peer.on('error',rej)});
+  peer.on('connection',c=>{c.on('data',async m=>{if(m?.t!=='abgabe')return;try{const daten=m.daten instanceof ArrayBuffer?m.daten:(m.daten?.buffer||m.daten);await tx('readwrite',s=>s.add({name:String(m.name).slice(0,60),app:String(m.app).slice(0,30),datei:String(m.datei).slice(0,120),typ:m.typ,daten,groesse:daten.byteLength||0,zeit:Date.now(),titel:$('#titel').value.trim()}));c.send({t:'ok'});list()}catch(e){c.send({t:'nein',grund:'Speichern fehlgeschlagen'})}})});
+  $('#code').textContent=code;$('#codeBox').style.display='block';$('#st').innerHTML='<span class="dot on"></span>offen – warte auf Abgaben';}catch(e){alert('Abgabe konnte nicht gestartet werden: '+(e.message||e.type));$('#start').disabled=false}};
+$('#stop').onclick=()=>{peer?.destroy();peer=null;$('#codeBox').style.display='none';$('#st').innerHTML='<span class="dot"></span>geschlossen';$('#start').disabled=false};
+$('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.dl||b.dataset.op||b.dataset.rm),a=items.find(x=>x.id===id);if(!a)return;
+  if(b.dataset.dl){const u=URL.createObjectURL(new Blob([a.daten],{type:a.typ||'application/octet-stream'}));const l=document.createElement('a');l.href=u;l.download=(a.name+' – '+a.datei).replace(/[\\/:*?"<>|]/g,'_');l.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+  if(b.dataset.rm&&confirm('Abgabe von '+a.name+' löschen?')){await tx('readwrite',s=>s.delete(id));list()}
+  if(b.dataset.op){const j=JSON.parse(new TextDecoder().decode(a.daten));const d=await new Promise((res,rej)=>{const r=indexedDB.open('werksuite-apps',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+   const cur=await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(j.key);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});
+   if(cur){const v=await new Promise((res,rej)=>{const r=indexedDB.open('werksuite-versionen',1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('v',{keyPath:'id',autoIncrement:true});s.createIndex('app','app')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});await new Promise(r=>{const t=v.transaction('v','readwrite');t.objectStore('v').add({app:j.app,db:'werksuite-apps',store:'kv',key:j.key,t:Date.now(),val:cur,size:0,note:'Vor Öffnen der Abgabe von '+a.name});t.oncomplete=r;t.onerror=r})}
+   await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(j.state,j.key);t.oncomplete=r});window.open(j.app+'.html','_blank')}};
+$('#clear').onclick=async()=>{if(!items.length||!confirm('Alle '+items.length+' Abgaben aus dieser Liste löschen?'))return;await tx('readwrite',s=>s.clear());list()};
+$('#zip').onclick=async()=>{if(!items.length)return;await new Promise(r=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;document.head.append(s)});const z=new JSZip();items.forEach(a=>z.file((a.name+' – '+a.datei).replace(/[\\/:*?"<>|]/g,'_'),a.daten));
+  const b=await z.generateAsync({type:'blob'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='Abgaben '+new Date().toISOString().slice(0,10)+'.zip';l.click()};
+$('#mk').onclick=async()=>{const k=$('#key').value.trim().replace(/\s+/g,'');const inf=await WKPRO.verify(k);if(!inf){$('#km').textContent='Ungültiger Schlüssel.';return}if(inf.abgelaufen){$('#km').textContent='Dieser Schlüssel ist abgelaufen.';return}
+  const l=location.origin.startsWith('http')?location.href.replace(/[^/]*$/,''):'https://openwars2011.github.io/werksuite/';$('#link').value=l+'index.html#lizenz='+k;$('#link').style.display='block';$('#link').select();$('#km').innerHTML='<span class="ok">✓ '+(inf.t==='schule'?'Schullizenz':'Lizenz')+' für '+esc(inf.e||'')+(inf.x?' bis '+new Date(inf.x).toLocaleDateString('de-CH'):'')+'</span> – Link kopieren und an die Klasse schicken.'};
+addEventListener('beforeunload',e=>{if(peer){e.preventDefault();e.returnValue=''}});list();
+</script>
+<script src="wk-i18n-en.js?v=3"></script><script src="wk-i18n.js?v=1"></script>
+</body>
+</html>

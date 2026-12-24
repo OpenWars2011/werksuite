@@ -86,13 +86,13 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
 <body>
 <nav>
   <a class="brand" href="#"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 15 5-5 4 4 2-2 5 5"/></svg></span>WerkSuite</a>
-  <div class="links"><a href="#apps">Programme</a><a href="#funktionen">Funktionen</a><a href="#preise">Preise</a><a href="vorlagen.html">Vorlagen</a><a href="dateien.html">Meine Dateien</a><a href="#download">Download</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#apps">Programme</a><a href="#funktionen">Funktionen</a><a href="#preise">Preise</a><a href="vorlagen.html">Vorlagen</a><a href="schule.html">Schulen</a><a href="dateien.html">Meine Dateien</a><a href="#download">Download</a><a href="#faq">FAQ</a></div>
   <div class="navr"><button class="chip" id="themeBtn" title="Hell/Dunkel">🌙</button><button class="chip" id="installTop" title="Als App installieren">⬇ Installieren</button></div>
 </nav>
 <div class="glow"><i></i><i></i><i></i></div>
 <main>
   <div class="hero">
-    <span class="badge"><b>● v2.0</b> Neu: 10 weitere Apps – Text, Tabellen, Folien, Audio, Layout, CAD, 3D …</span>
+    <span class="badge"><b>● v2.1</b> Neu: Englisch, Online-KI, Schul-Lizenz mit Abgaben, Live-Zusammenarbeit, PSD/AI/PPTX/IDML öffnen</span>
     <div class="kicker">WERKSUITE</div>
     <h1>16 Kreativ- und Büro-Programme.<br><span>Gratis im Browser.</span></h1>
     <p class="lead">Bild, Foto, Vektor, PDF, Video, Animation, Text, Tabellen, Folien, Audio, Layout, UI-Design, CAD und 3D-Texturen – mit den Menüs und Tastenkürzeln, die deine Hände schon kennen. Grundfunktionen gratis. Kein Konto. Keine Cloud: Deine Dateien bleiben auf deinem Gerät.</p>
@@ -297,6 +297,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 [['szP','PixelWerk'],['szD','PDFWerk'],['szV','VideoWerk'],['szF','FotoWerk'],['szK','VektorWerk'],['szM','MotionWerk'],['szTextWerk','TextWerk'],['szTabellenWerk','TabellenWerk'],['szFolienWerk','FolienWerk'],['szKlangWerk','KlangWerk'],['szLayoutWerk','LayoutWerk'],['szProtoWerk','ProtoWerk'],['szTrickWerk','TrickWerk'],['szCADWerk','CADWerk'],['szMaterialWerk','MaterialWerk'],['szTexturWerk','TexturWerk'],['szA','WerkSuite']].forEach(([id,n])=>fetch('downloads/'+n+'.zip',{method:'HEAD'}).then(r=>{const l=+r.headers.get('content-length');if(l)$('#'+id).textContent+=' · '+kb(l)}).catch(()=>{}));
 </script>
-<script src="wk-pro.js?v=4"></script><script src="wk-tessera.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+<script src="wk-pro.js?v=5"></script><script src="wk-tessera.js?v=2"></script><script src="wk-i18n-en.js?v=3"></script><script src="wk-i18n.js?v=1"></script><script src="wk-version.js"></script><script src="wk-update.js?v=1"></script><script src="wk-oeffnen.js?v=4"></script><script src="wk-plus.js?v=8"></script>
 </body>
 </html>

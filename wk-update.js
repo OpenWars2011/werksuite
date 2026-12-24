@@ -1,0 +1,11 @@
+/* WerkSuite – Update-Prüfung für die installierte Version (nur bei file://, höchstens einmal pro Tag).
+   Vergleicht wk-version.js (lokal) mit version.json auf der Website und zeigt bei neuer Version einen Hinweis mit Download. */
+(()=>{if(location.protocol!=='file:')return;const SITE='https://openwars2011.github.io/werksuite/';
+const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+async function check(force){const mine=window.WK_VERSION;if(!mine)return;const today=new Date().toDateString();if(!force&&localStorage.getItem('wk-upd-tag')===today)return;
+  try{const r=await fetch(SITE+'version.json?t='+Date.now(),{cache:'no-store'});const v=await r.json();localStorage.setItem('wk-upd-tag',today);if(!newer(v.version,mine)||localStorage.getItem('wk-upd-skip')===v.version)return;show(v,mine)}catch(e){}}
+function show(v,mine){const n=document.createElement('div');n.style.cssText='position:fixed;top:44px;right:16px;z-index:9700;background:#1f2a1f;border:1px solid #22c55e;border-radius:12px;padding:12px 14px;width:300px;font:13px system-ui,"Segoe UI",sans-serif;color:#e7ffe7;box-shadow:0 12px 30px #000a';
+  n.innerHTML=`<b style="font-size:14px">⬆ Update verfügbar: WerkSuite ${v.version}</b><p style="margin:6px 0 10px;color:#bfe8bf">Du hast Version ${mine}.${v.neu?' Neu: '+String(v.neu).replace(/[<>&]/g,''):''}</p><div style="display:flex;gap:8px"><a href="${SITE}downloads/WerkSuite-Installer.exe" style="flex:1;text-align:center;background:#16a34a;color:#fff;border-radius:7px;padding:7px;text-decoration:none;font-weight:600">Jetzt aktualisieren</a><button style="background:#2b3a2b;border:1px solid #3f5a3f;color:#dfd;border-radius:7px;padding:7px 10px;cursor:pointer">Später</button></div><label style="display:flex;gap:6px;align-items:center;margin-top:8px;color:#9fc79f;font-size:11.5px"><input type="checkbox"> Diese Version nicht mehr anzeigen</label>`;
+  document.body.append(n);n.querySelector('button').onclick=()=>{if(n.querySelector('input').checked)localStorage.setItem('wk-upd-skip',v.version);n.remove()};n.querySelector('a').onclick=()=>setTimeout(()=>n.remove(),500)}
+addEventListener('load',()=>setTimeout(check,4000));window.WerkUpdate={check:()=>check(true)};
+})();

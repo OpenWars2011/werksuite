@@ -1,0 +1,16 @@
+name = "werksuite-ki"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+MODEL = "claude-haiku-5-5"
+EFFORT = "low"
+QUOTA = "300"
+QUOTA_SCHULE = "3000"
+ALLOWED_ORIGINS = "https://openwars2011.github.io,null"
+
+# KV-Speicher für die Zähler (Kontingent). ID nach "npx wrangler kv namespace create KV" hier eintragen.
+[[kv_namespaces]]
+binding = "KV"
+id = "HIER_KV_ID_EINTRAGEN"
