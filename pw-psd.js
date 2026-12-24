@@ -1,0 +1,27 @@
+/* PixelWerk – Photoshop-Dateien (.psd) öffnen und speichern: Ebenen, Gruppen (als Namen), Deckkraft, Sichtbarkeit, Füllmethoden, Ebenenmasken.
+   Bibliothek: ag-psd 34.2.8 (MIT), wird beim ersten Mal geladen. Text- und Einstellungsebenen kommen als Pixel an. */
+const PSD_LIB='https://cdn.jsdelivr.net/npm/ag-psd@34.2.8/dist/bundle.js';
+const psdLib=()=>window.agPsd?Promise.resolve(window.agPsd):new Promise((res,rej)=>{const s=document.createElement('script');s.src=PSD_LIB;s.onload=()=>res(window.agPsd);s.onerror=()=>rej(new Error('PSD-Bibliothek konnte nicht geladen werden (Internet beim ersten Mal nötig).'));document.head.append(s)});
+const PSD_BLEND={'normal':'source-over','pass through':'source-over','multiply':'multiply','screen':'screen','overlay':'overlay','darken':'darken','lighten':'lighten','color dodge':'color-dodge','color burn':'color-burn','hard light':'hard-light','soft light':'soft-light','difference':'difference','exclusion':'exclusion','hue':'hue','saturation':'saturation','color':'color','luminosity':'luminosity','linear burn':'multiply','linear dodge':'screen','darker color':'darken','lighter color':'lighten'};
+const PSD_BLEND_R=Object.fromEntries(Object.entries(PSD_BLEND).filter(([k])=>!['pass through','linear burn','linear dodge','darker color','lighter color'].includes(k)).map(([k,v])=>[v,k]));
+function psdBusy(t){let o=document.getElementById('psdBusy');if(!t){o&&o.remove();return}if(!o){o=document.createElement('div');o.id='psdBusy';o.style.cssText='position:fixed;inset:0;background:#0007;z-index:9800;display:flex;align-items:center;justify-content:center;color:#fff;font:15px system-ui';document.body.append(o)}o.textContent=t}
+async function openPSD(f){psdBusy('Öffne Photoshop-Datei …');try{const A=await psdLib(),psd=A.readPsd(await f.arrayBuffer(),{skipThumbnail:true,useImageData:false});
+  const flat=[];const walk=(arr,pre,hid,op)=>{for(const n of arr||[]){const name=(pre?pre+' / ':'')+(n.name||'Ebene');if(n.children)walk(n.children,name,hid||n.hidden,op*(n.opacity??1));else flat.push({n,name,hidden:hid||n.hidden,op:op*(n.opacity??1)})}};walk(psd.children,'',false,1);
+  setSize(psd.width,psd.height);let L=flat.filter(x=>x.n.canvas).map(({n,name,hidden,op})=>{const l=newLayer(name);l.ctx.drawImage(n.canvas,n.left||0,n.top||0);l.visible=!hidden;l.opacity=Math.round(op*100)/100;l.blend=PSD_BLEND[n.blendMode]||'source-over';
+    const m=n.mask;if(m&&m.canvas&&!m.disabled){const mc=mk(psd.width,psd.height),x=mc.getContext('2d');x.fillStyle=m.defaultColor?'#fff':'#000';x.fillRect(0,0,psd.width,psd.height);x.drawImage(m.canvas,m.left||0,m.top||0);l.mask=mc;l.maskOn=true}return l});
+  if(!L.length&&psd.canvas){const l=newLayer('Hintergrund');l.ctx.drawImage(psd.canvas,0,0);L=[l]}if(!L.length)throw new Error('Keine Bilddaten in der Datei gefunden.');
+  layers=L;active=layers.length-1;sel=null;hist=[];fut=[];fit();refresh();toast(`${f.name}: ${layers.length} Ebene(n) geöffnet`)}
+ catch(e){console.error(e);alert('Die PSD-Datei konnte nicht geöffnet werden: '+e.message)}finally{psdBusy()}}
+async function savePSD(){psdBusy('Speichere Photoshop-Datei …');try{const A=await psdLib(),comp=mk(W,H),cx=comp.getContext('2d');
+  layers.forEach(l=>{if(!l.visible)return;cx.globalAlpha=l.opacity;cx.globalCompositeOperation=l.blend||'source-over';cx.drawImage(l.canvas,0,0)});cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+  const psd={width:W,height:H,canvas:comp,children:layers.map(l=>{const o={name:l.name,canvas:l.canvas,left:0,top:0,opacity:l.opacity,hidden:!l.visible,blendMode:PSD_BLEND_R[l.blend]||'normal'};if(l.mask){o.mask={canvas:l.mask,left:0,top:0,defaultColor:0,disabled:!l.maskOn}}return o})};
+  const buf=A.writePsd(psd,{generateThumbnail:true});download(new Blob([buf],{type:'image/vnd.adobe.photoshop'}),'bild.psd');toast('Photoshop-Datei gespeichert')}
+ catch(e){console.error(e);alert('PSD speichern fehlgeschlagen: '+e.message)}finally{psdBusy()}}
+/* Einbinden: Öffnen-Dialog, Ziehen & Ablegen, Datei-Menü */
+(()=>{const fi=document.getElementById('fileIn');if(fi){fi.accept='image/*,.pxw,.psd';const o=fi.onchange;fi.onchange=()=>{const f=fi.files[0];if(f&&/\.psd$/i.test(f.name)){openPSD(f);fi.value='';return}o&&o()}}
+  const st=document.getElementById('stage')||document.body;st.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])][0];if(f&&/\.psd$/i.test(f.name)){e.preventDefault();e.stopImmediatePropagation();document.getElementById('drop')?.classList.add('hidden');openPSD(f)}},true);
+  const add=()=>{const m=[...document.querySelectorAll('.menu')].find(x=>/^Datei/.test(x.firstElementChild?.textContent.trim()||''));const dd=m?.querySelector('.dropdown');if(!dd||dd.querySelector('[data-psd]'))return;
+   const mkB=(l,fn)=>{const b=document.createElement('button');b.dataset.psd=1;b.innerHTML=`<span>${l}</span><kbd></kbd>`;b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));fn()};return b};
+   const pick=()=>{const i=document.createElement('input');i.type='file';i.accept='.psd';i.onchange=()=>i.files[0]&&openPSD(i.files[0]);i.click()};
+   const ref=[...dd.querySelectorAll('button')].find(b=>/Exportieren als PNG/.test(b.textContent));const a=mkB('Photoshop-Datei öffnen (.psd)…',pick),b=mkB('Als Photoshop-Datei speichern (.psd)…',savePSD);ref?(ref.before(b),dd.querySelector('button')?.after(a)):dd.append(a,b)};
+  document.readyState==='complete'?add():addEventListener('load',add)})();

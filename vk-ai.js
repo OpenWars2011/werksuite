@@ -1,0 +1,18 @@
+/* VektorWerk – Illustrator-Dateien (.ai, ab Illustrator CS / „PDF-kompatibel“) und Vektor-PDFs als bearbeitbare Pfade öffnen.
+   Nutzt PDF.js 2.16 (Apache-2.0) mit SVG-Ausgabe; jede Zeichenfläche/Seite kann gewählt werden. Sehr alte AI-Dateien (vor 2003) werden nicht unterstützt. */
+const AI_PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/';
+const aiLib=()=>window.pdfjsLib?.SVGGraphics?Promise.resolve(window.pdfjsLib):new Promise((res,rej)=>{const s=document.createElement('script');s.src=AI_PDFJS+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=AI_PDFJS+'pdf.worker.min.js';res(pdfjsLib)};s.onerror=()=>rej(new Error('PDF-Bibliothek konnte nicht geladen werden (Internet beim ersten Mal nötig).'));document.head.append(s)});
+async function openAI(f){const busyEl=document.createElement('div');busyEl.style.cssText='position:fixed;inset:0;background:#0007;z-index:9800;display:flex;align-items:center;justify-content:center;color:#fff;font:15px system-ui';busyEl.textContent='Öffne '+f.name+' …';document.body.append(busyEl);
+  try{const buf=new Uint8Array(await f.arrayBuffer());const head=new TextDecoder().decode(buf.slice(0,1024));if(!head.includes('%PDF'))throw new Error('Diese AI-Datei ist nicht „PDF-kompatibel“ gespeichert (Illustrator: Speichern unter › „PDF-kompatible Datei erstellen“ anhaken).');
+   const L=await aiLib(),pdf=await L.getDocument({data:buf}).promise;let n=1;if(pdf.numPages>1){const a=prompt(`Die Datei hat ${pdf.numPages} Zeichenflächen/Seiten. Welche öffnen? (1–${pdf.numPages})`,'1');if(a===null)return;n=Math.min(pdf.numPages,Math.max(1,parseInt(a)||1))}
+   const page=await pdf.getPage(n),vp=page.getViewport({scale:1}),ops=await page.getOperatorList(),g=new L.SVGGraphics(page.commonObjs,page.objs);g.embedFonts=true;const svg=await g.getSVG(ops,vp);
+   let txt=new XMLSerializer().serializeToString(svg).replace(/<(\/?)svg:/g,'<$1').replace(/\sxmlns:svg="[^"]*"/g,'');if(!/<svg[^>]*\sxmlns=/.test(txt))txt=txt.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');pushHist();P.project.clear();artLayer=uiLayer=null;const l=new P.Layer({name:'Ebene 1'});const it=l.importSVG(txt,{expandShapes:true});
+   docInfo={w:Math.round(vp.width),h:Math.round(vp.height),name:f.name.replace(/\.(ai|pdf)$/i,'')};setupMeta();setSel([]);fitView();refresh();typeof scheduleSave==='function'&&scheduleSave();
+   if(!it)throw new Error('Keine Vektordaten gefunden.');const cnt=it.getItems({class:P.Path}).length+it.getItems({class:P.CompoundPath}).length;toast(`${f.name}: ${cnt} Pfade geöffnet${pdf.numPages>1?` (Seite ${n} von ${pdf.numPages})`:''}`)}
+  catch(e){console.error(e);alert('Die Datei konnte nicht geöffnet werden: '+e.message)}finally{busyEl.remove()}}
+(()=>{const pick=()=>{const i=document.createElement('input');i.type='file';i.accept='.ai,.pdf,application/pdf,application/illustrator';i.onchange=()=>i.files[0]&&openAI(i.files[0]);i.click()};
+  addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])][0];if(f&&/\.(ai|pdf)$/i.test(f.name)){e.preventDefault();e.stopImmediatePropagation();openAI(f)}},true);
+  const add=()=>{const m=[...document.querySelectorAll('.menu')].find(x=>/^Datei/.test(x.firstElementChild?.textContent.trim()||''));const dd=m?.querySelector('.dropdown');if(!dd||dd.querySelector('[data-ai]'))return;
+   const b=document.createElement('button');b.dataset.ai=1;b.innerHTML='<span>Illustrator-Datei öffnen (.ai, .pdf)…</span><kbd></kbd>';b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));pick()};
+   const first=dd.querySelectorAll('button')[1]||dd.firstElementChild;first?first.after(b):dd.append(b)};
+  document.readyState==='complete'?add():addEventListener('load',add)})();
