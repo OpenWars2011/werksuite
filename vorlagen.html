@@ -42,6 +42,7 @@ function render(){const q=document.querySelector('#q').value.trim().toLowerCase(
   document.querySelector('#out').innerHTML=h||'<p class="lead">Keine Vorlage gefunden.</p>'}
 document.querySelector('#filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;history.replaceState(null,'',filt==='Alle'?location.pathname:'#'+filt);render()}};document.querySelector('#q').oninput=render;render();
 </script>
-<script src="wk-i18n-en.js?v=3"></script><script src="wk-i18n.js?v=1"></script>
+<script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-i18n-en.js?v=4"></script><script src="wk-i18n.js?v=1"></script>
 </body>
 </html>

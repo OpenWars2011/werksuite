@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head><script src="wk-idbfix.js?v=2"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datei-Umwandler – WerkSuite</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f0d10">
+<style>
+:root{--bg:#0f0d10;--card:#17141a;--card2:#1d1920;--line:#2c2630;--text:#f3eff2;--muted:#a59aa3;--acc:#ff7a1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;gap:14px;padding:14px 80px 14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0f0d10ee;backdrop-filter:blur(8px);z-index:5}
+header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:10px}header h1 a{color:var(--muted);font-weight:400;font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:24px 28px 60px}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;white-space:nowrap}.btn:hover{border-color:#4a4050}.btn.pri{background:linear-gradient(135deg,#ff7a1a,#ff4d4d);border:0;color:#fff;font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+#drop{border:2px dashed #3a3240;border-radius:16px;padding:44px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}#drop.over{border-color:var(--acc);background:#ff7a1a12}#drop b{font-size:19px;display:block;margin-bottom:4px}#drop small{color:var(--muted)}
+.kinds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}.kinds span{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:12.5px;color:var(--muted)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px}.grp h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}.grp h3 small{color:var(--muted);font-weight:400}
+.files{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13.5px}.files div{display:flex;gap:8px;align-items:center}.files div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files small{color:var(--muted)}.files button{background:none;border:0;color:var(--muted);cursor:pointer}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.opts label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+select,input[type=number]{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 8px;font:inherit}
+.res{margin-top:22px}.res h2{font-size:17px;margin:0 0 8px;display:flex;gap:10px;align-items:center}.res h2 span{flex:1}
+.out{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px}.out img{width:44px;height:44px;object-fit:contain;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/10px 10px;border-radius:4px}.out .ic{width:44px;text-align:center;font-size:24px}.out span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.out small{color:var(--muted)}.out .btn{padding:5px 10px;font-size:13px}
+.err{color:#ff8787}.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:28px;color:var(--muted);font-size:13.5px}.note b{color:var(--text)}
+#busy{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:30;font-size:16px}#busy div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:18px 26px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#7c5cff;color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:40}
+</style>
+</head>
+<body>
+<header><h1>🔄 Datei-Umwandler <a href="index.html">← WerkSuite</a></h1><a class="btn" href="dateien.html">📁 Meine Dateien</a></header>
+<main>
+  <div id="drop"><b>Dateien hierher ziehen oder klicken</b><small>Alles wird auf deinem Gerät umgewandelt – nichts wird hochgeladen.</small>
+    <div class="kinds"><span>Bilder → PNG · JPG · WebP · ICO · PDF</span><span>PDF → Bilder · Text</span><span>Audio/Video → MP3 · WAV</span><span>Video → Standbild</span><span>Excel · CSV · ODS → XLSX · CSV · JSON · HTML</span><span>Word → Text · HTML · Markdown</span><span>Markdown · HTML · Text → HTML · PDF · Text</span><span>PowerPoint → Text</span></div></div>
+  <div id="groups"></div>
+  <div class="res" id="res" style="display:none"><h2><span>Ergebnis</span><button class="btn" id="zip">⬇ Alle als ZIP</button><button class="btn" id="clr">Leeren</button></h2><div id="outs"></div></div>
+  <div class="note"><b>So funktioniert’s:</b> Datei hineinziehen, Zielformat wählen, „Umwandeln“. Ergebnisse kannst du herunterladen oder mit <b>„In die Ablage“</b> direkt in eine WerkSuite-App übernehmen (dort 📥 öffnen und „Einfügen“). Für manche Formate wird beim ersten Mal ein Programmteil aus dem Internet geladen.</div>
+</main>
+<div id="busy"><div id="busyT">Wandle um …</div></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isEN=()=>!!(window.WerkI18n&&WerkI18n.lang&&WerkI18n.lang()==='en'),T=(d,e)=>isEN()?e:d;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)};
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const base=n=>n.replace(/\.[^.]+$/,'');
+const libs={};const loadJS=u=>libs[u]??=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete libs[u];rej(new Error(T('Programmteil konnte nicht geladen werden – bist du online?','Could not load a component – are you online?')))};document.head.append(s)});
+const CDN={pdflib:'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',pdfjs:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',mammoth:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',jszip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',lame:'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'};
+
+/* ---------- Arten und Ziele ---------- */
+const KIND={
+ bild:{ic:'🖼',n:['Bilder','Images'],test:f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|svg|avif|ico)$/i.test(f.name),to:[['png','PNG'],['jpg','JPG'],['webp','WebP'],['ico','ICO (Symbol)'],['pdf','PDF']]},
+ pdf:{ic:'📄',n:['PDF','PDF'],test:f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name),to:[['png','PNG (je Seite)'],['jpg','JPG (je Seite)'],['txt','Text']]},
+ medien:{ic:'🎵',n:['Audio & Video','Audio & video'],test:f=>/^(audio|video)\//.test(f.type)||/\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|webm|mp4|mov|m4v)$/i.test(f.name),to:[['mp3','MP3'],['wav','WAV'],['frame','PNG-Standbild (nur Video)']]},
+ tabelle:{ic:'📊',n:['Tabellen','Spreadsheets'],test:f=>/\.(xlsx|xlsm|xls|ods|csv|tsv)$/i.test(f.name)||/\.json$/i.test(f.name),to:[['xlsx','Excel (XLSX)'],['csv','CSV'],['json','JSON'],['html','HTML-Tabelle']]},
+ word:{ic:'📝',n:['Word-Dokumente','Word documents'],test:f=>/\.docx$/i.test(f.name),to:[['txt','Text'],['html','HTML'],['md','Markdown']]},
+ text:{ic:'📃',n:['Text, Markdown, HTML','Text, Markdown, HTML'],test:f=>/^text\//.test(f.type)||/\.(txt|md|markdown|html?)$/i.test(f.name),to:[['html','HTML'],['pdf','PDF'],['txt','Text'],['md','Markdown']]},
+ pptx:{ic:'📽',n:['PowerPoint','PowerPoint'],test:f=>/\.pptx$/i.test(f.name),to:[['txt','Text (je Folie)'],['md','Markdown']]}};
+const ORDER=['pdf','tabelle','word','pptx','bild','medien','text'];
+const kindOf=f=>ORDER.find(k=>KIND[k].test(f));
+let queue={},results=[];
+function add(files){let bad=[];for(const f of files){const k=kindOf(f);if(!k){bad.push(f.name);continue}(queue[k]??=[]).push(f)}if(bad.length)toast(T('Nicht unterstützt: ','Not supported: ')+bad.join(', '));render()}
+function render(){const G=$('#groups');G.innerHTML=ORDER.filter(k=>queue[k]?.length).map(k=>{const K=KIND[k],L=queue[k];const extra=k==='bild'?`<label>${T('Breite höchstens','Max width')} <select data-o="w"><option value="0">${T('Original','Original')}</option><option>3840</option><option>1920</option><option>1280</option><option>800</option><option>256</option></select></label><label>${T('JPG/WebP-Qualität','JPG/WebP quality')} <select data-o="q"><option value=".92">${T('hoch','high')}</option><option value=".8">${T('mittel','medium')}</option><option value=".6">${T('klein','small')}</option></select></label>${L.length>1?`<label><input type="checkbox" data-o="one" checked> ${T('PDF: alle in eine Datei','PDF: all in one file')}</label>`:''}`
+   :k==='pdf'?`<label>${T('Auflösung','Resolution')} <select data-o="s"><option value="1.5">${T('Bildschirm','Screen')}</option><option value="2" selected>${T('gut','good')}</option><option value="4">${T('Druck','Print')}</option></select></label>`
+   :k==='medien'?`<label>MP3 <select data-o="br"><option>128</option><option selected>192</option><option>256</option><option>320</option></select> kbit/s</label><label>${T('Standbild bei','Still at')} <input type="number" data-o="t" value="1" min="0" step=".5" style="width:70px"> s</label>`:'';
+  return`<div class="grp" data-k="${k}"><h3>${K.ic} ${K.n[isEN()?1:0]} <small>· ${L.length} ${L.length>1?T('Dateien','files'):T('Datei','file')}</small></h3><div class="files">${L.map((f,i)=>`<div><span>${esc(f.name)}</span><small>${kb(f.size)}</small><button data-rm="${i}" title="${T('Entfernen','Remove')}">✕</button></div>`).join('')}</div>
+   <div class="opts"><label>${T('Umwandeln in','Convert to')} <select data-o="to">${K.to.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>${extra}<button class="btn pri" data-go>${T('Umwandeln','Convert')}</button></div></div>`}).join('');
+  G.querySelectorAll('.grp').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{queue[k].splice(+b.dataset.rm,1);render()});g.querySelector('[data-go]').onclick=()=>run(k,g)})}
+const drop=$('#drop');drop.onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=()=>add([...i.files]);i.click()};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files])};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{if(!drop.contains(e.target)){e.preventDefault();add([...e.dataTransfer.files])}});
+
+/* ---------- Ergebnisse ---------- */
+const busy=t=>{$('#busy').style.display=t?'flex':'none';if(t)$('#busyT').textContent=t};
+function out(name,blob,shelf){results.push({name,blob,shelf});showRes()}
+function fail(name,e){results.push({name,err:e.message||String(e)});showRes()}
+function showRes(){$('#res').style.display=results.length?'':'none';const O=$('#outs');O.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));
+  O.innerHTML=results.map((r,i)=>r.err?`<div class="out"><div class="ic">⚠</div><span>${esc(r.name)}<br><small class="err">${esc(r.err)}</small></span></div>`:`<div class="out">${/^image\//.test(r.blob.type)&&r.blob.type!=='image/x-icon'?`<img src="${URL.createObjectURL(r.blob)}">`:`<div class="ic">${/audio/.test(r.blob.type)?'🎵':/pdf/.test(r.blob.type)?'📄':'📃'}</div>`}<span>${esc(r.name)}<br><small>${kb(r.blob.size)}</small></span>${r.shelf?`<button class="btn" data-sh="${i}">📥 ${T('In die Ablage','To shelf')}</button>`:''}<button class="btn pri" data-dl="${i}">⬇ ${T('Laden','Download')}</button></div>`).join('');
+  O.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>dl(results[+b.dataset.dl]));O.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>toShelf(results[+b.dataset.sh]))}
+function dl(r){const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('#clr').onclick=()=>{results=[];showRes()};
+$('#zip').onclick=async()=>{try{busy(T('Packe ZIP …','Zipping …'));await loadJS(CDN.jszip);const z=new JSZip(),used={};for(const r of results.filter(r=>r.blob)){let n=r.name;if(used[n]){n=base(n)+' ('+(++used[n])+')'+(/\.[^.]+$/.exec(r.name)?.[0]||'')}else used[n]=1;z.file(n,r.blob)}dl({name:'WerkSuite-Umwandlung.zip',blob:await z.generateAsync({type:'blob'})})}catch(e){toast(e.message)}busy()};
+async function toShelf(r){try{const it={id:Math.random().toString(36).slice(2),ts:Date.now(),from:T('Umwandler','Converter'),name:r.name};
+  if(r.shelf==='image')Object.assign(it,{type:'image',blob:r.blob});else if(r.shelf==='audio')Object.assign(it,{type:'audio',blob:r.blob});else if(r.shelf==='table')Object.assign(it,{type:'table',rows:r.rows});else Object.assign(it,{type:'text',text:await r.blob.text(),...(r.html?{html:r.html}:{})});
+  const db=await new Promise((res,rej)=>{const q=indexedDB.open('werksuite-shelf',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+  await new Promise((res,rej)=>{const t=db.transaction('items','readwrite');t.objectStore('items').put(it);t.oncomplete=res;t.onerror=()=>rej(t.error)});db.close();
+  try{new BroadcastChannel('werksuite').postMessage({t:'add',name:it.name,from:it.from})}catch(e){}toast(T('In der WerkSuite-Ablage – in jeder App über 📥 einfügen','On the WerkSuite shelf – insert it in any app via 📥'))}catch(e){toast(e.message)}}
+
+/* ---------- Umwandeln ---------- */
+async function run(k,g){const o={};g.querySelectorAll('[data-o]').forEach(x=>o[x.dataset.o]=x.type==='checkbox'?x.checked:x.value);const L=queue[k].slice();
+  try{if(k==='bild'&&o.to==='pdf'&&o.one&&L.length>1){busy(T('Erstelle PDF …','Creating PDF …'));try{out(T('Bilder','Images')+'.pdf',await imagesToPDF(L,o))}catch(e){fail('PDF',e)}}
+   else for(let i=0;i<L.length;i++){const f=L[i];busy(`${T('Wandle um','Converting')} ${i+1}/${L.length}: ${f.name}`);try{await CONV[k](f,o)}catch(e){console.error(e);fail(f.name,e)}}}
+  finally{busy()}queue[k]=[];render();$('#res').scrollIntoView({behavior:'smooth'})}
+const toBlob=(c,type,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error(T('Bild konnte nicht erzeugt werden','Could not create image'))),type,q));
+async function loadImg(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();let w=im.naturalWidth,h=im.naturalHeight;if(!w||!h){w=1024;h=1024}return{im,w,h}}catch(e){throw new Error(T('Dieses Bildformat kann der Browser nicht lesen (z. B. HEIC).','The browser cannot read this image format (e.g. HEIC).'))}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}}
+async function canvasOf(f,maxW,bg){const {im,w,h}=await loadImg(f);const s=maxW&&w>maxW?maxW/w:1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c}
+async function icoOf(f){const src=await canvasOf(f,0),sizes=[16,32,48,64,128,256],pngs=[];for(const s of sizes){const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),r=Math.min(s/src.width,s/src.height);x.imageSmoothingQuality='high';x.drawImage(src,(s-src.width*r)/2,(s-src.height*r)/2,src.width*r,src.height*r);pngs.push(new Uint8Array(await(await toBlob(c,'image/png')).arrayBuffer()))}
+  const head=new DataView(new ArrayBuffer(6+16*sizes.length));head.setUint16(2,1,true);head.setUint16(4,sizes.length,true);let off=6+16*sizes.length;sizes.forEach((s,i)=>{const p=6+16*i;head.setUint8(p,s>=256?0:s);head.setUint8(p+1,s>=256?0:s);head.setUint16(p+4,1,true);head.setUint16(p+6,32,true);head.setUint32(p+8,pngs[i].length,true);head.setUint32(p+12,off,true);off+=pngs[i].length});
+  return new Blob([head.buffer,...pngs],{type:'image/x-icon'})}
+async function imagesToPDF(files,o){await loadJS(CDN.pdflib);const pdf=await PDFLib.PDFDocument.create();for(const f of files){const c=await canvasOf(f,+o.w||0,'#fff'),jpg=await(await toBlob(c,'image/jpeg',+o.q||.92)).arrayBuffer(),img=await pdf.embedJpg(jpg);const pg=pdf.addPage([c.width*.75,c.height*.75]);pg.drawImage(img,{x:0,y:0,width:c.width*.75,height:c.height*.75})}return new Blob([await pdf.save()],{type:'application/pdf'})}
+async function pdfjs(){await loadJS(CDN.pdfjs);pdfjsLib.GlobalWorkerOptions.workerSrc=CDN.pdfw;return pdfjsLib}
+function mdToHtml(md){const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\W)[*_](.+?)[*_](?=\W|$)/g,'$1<i>$2</i>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>/^(https?:|mailto:|#)/.test(u)?`<a href="${u}">${t}</a>`:t);
+  const out=[];let list=null,code=null,para=[];const flush=()=>{if(para.length){out.push('<p>'+para.map(inl).join('<br>')+'</p>');para=[]}if(list){out.push(`</${list}>`);list=null}};
+  for(const l of md.split(/\r?\n/)){if(code!==null){if(/^```/.test(l)){out.push('<pre><code>'+esc(code)+'</code></pre>');code=null}else code+=l+'\n';continue}if(/^```/.test(l)){flush();code='';continue}
+   let m;if(m=/^(#{1,6})\s+(.*)/.exec(l)){flush();out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`)}else if(m=/^\s*([-*+]|\d+\.)\s+(.*)/.exec(l)){if(para.length){const p=para;para=[];out.push('<p>'+p.map(inl).join('<br>')+'</p>')}const t=/\d/.test(m[1])?'ol':'ul';if(list!==t){if(list)out.push(`</${list}>`);out.push(`<${t}>`);list=t}out.push('<li>'+inl(m[2])+'</li>')}
+   else if(/^\s*$/.test(l))flush();else if(/^(-{3,}|\*{3,})$/.test(l.trim())){flush();out.push('<hr>')}else if(m=/^>\s?(.*)/.exec(l)){flush();out.push('<blockquote>'+inl(m[1])+'</blockquote>')}else{if(list)flush();para.push(l)}}
+  if(code!==null)out.push('<pre><code>'+esc(code)+'</code></pre>');flush();return out.join('\n')}
+function htmlToMd(html){const d=new DOMParser().parseFromString(html,'text/html');const walk=n=>{if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return'';const c=[...n.childNodes].map(walk).join(''),t=n.tagName;
+  if(/^H[1-6]$/.test(t))return'\n\n'+'#'.repeat(+t[1])+' '+c.trim()+'\n\n';if(t==='P'||t==='DIV')return'\n\n'+c.trim()+'\n\n';if(t==='BR')return'\n';if(t==='B'||t==='STRONG')return c.trim()?'**'+c.trim()+'** ':'';if(t==='I'||t==='EM')return c.trim()?'*'+c.trim()+'* ':'';
+  if(t==='LI')return'\n'+(n.parentElement?.tagName==='OL'?([...n.parentElement.children].indexOf(n)+1)+'. ':'- ')+c.trim();if(t==='UL'||t==='OL')return'\n'+c+'\n';if(t==='A'&&n.getAttribute('href'))return'['+c+']('+n.getAttribute('href')+')';if(t==='CODE')return'`'+c+'`';if(t==='PRE')return'\n```\n'+n.textContent+'\n```\n';if(t==='TR')return'\n| '+[...n.children].map(x=>walk(x).trim()).join(' | ')+' |';if(t==='TD'||t==='TH')return c;if(t==='SCRIPT'||t==='STYLE')return'';return c};
+  return walk(d.body).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'}
+const htmlDoc=(title,body)=>`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:780px;margin:40px auto;padding:0 20px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}pre{background:#f4f4f4;padding:10px;overflow:auto}</style></head><body>\n${body}\n</body></html>`;
+async function textToPDF(text,title){await loadJS(CDN.pdflib);const {PDFDocument,StandardFonts,rgb}=PDFLib,pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),size=11,lh=15,W=595,H=842,M=56,maxW=W-2*M;
+  const ok={};const safe=s=>[...s].map(ch=>{if(ok[ch]===undefined){try{font.encodeText(ch);ok[ch]=true}catch(e){ok[ch]=false}}return ok[ch]?ch:'?'}).join('');
+  let pg=pdf.addPage([W,H]),y=H-M;const line=s=>{if(y<M){pg=pdf.addPage([W,H]);y=H-M}if(s)pg.drawText(s,{x:M,y,size,font,color:rgb(0,0,0)});y-=lh};
+  for(const raw of text.replace(/\t/g,'    ').split(/\r?\n/)){const p=safe(raw);if(!p.trim()){line('');continue}let cur='';for(const w of p.split(/(\s+)/)){if(font.widthOfTextAtSize(cur+w,size)>maxW&&cur.trim()){line(cur.trimEnd());cur=w.trimStart()}else cur+=w;while(font.widthOfTextAtSize(cur,size)>maxW){let n=cur.length;while(n>1&&font.widthOfTextAtSize(cur.slice(0,n),size)>maxW)n--;line(cur.slice(0,n));cur=cur.slice(n)}}line(cur)}
+  pdf.setTitle(title);return new Blob([await pdf.save()],{type:'application/pdf'})}
+async function audioOf(f){const ac=new(window.AudioContext||window.webkitAudioContext)();try{return await ac.decodeAudioData(await f.arrayBuffer())}catch(e){throw new Error(T('Die Tonspur kann nicht gelesen werden (Format oder kein Ton).','Cannot read the audio track (format or no sound).'))}finally{ac.close()}}
+function wav(b){const ch=Math.min(2,b.numberOfChannels),n=b.length,dv=new DataView(new ArrayBuffer(44+n*ch*2)),ws=(o,s)=>[...s].forEach((c,i)=>dv.setUint8(o+i,c.charCodeAt(0)));ws(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,b.sampleRate,true);dv.setUint32(28,b.sampleRate*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*ch*2,true);
+  const C=[...Array(ch)].map((_,i)=>b.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,C[c][i]));dv.setInt16(o,v<0?v*32768:v*32767,true);o+=2}return new Blob([dv.buffer],{type:'audio/wav'})}
+async function mp3(b,br){await loadJS(CDN.lame);const ch=Math.min(2,b.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,b.sampleRate,+br||192),conv=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++){const v=Math.max(-1,Math.min(1,a[i]));o[i]=v<0?v*32768:v*32767}return o};
+  const L=conv(b.getChannelData(0)),R=ch>1?conv(b.getChannelData(1)):null,parts=[],step=1152*40;for(let i=0;i<L.length;i+=step){const l=L.subarray(i,i+step),d=R?enc.encodeBuffer(l,R.subarray(i,i+step)):enc.encodeBuffer(l);if(d.length)parts.push(new Uint8Array(d));if(i%(step*20)===0)await new Promise(r=>setTimeout(r))}const e=enc.flush();if(e.length)parts.push(new Uint8Array(e));return new Blob(parts,{type:'audio/mpeg'})}
+async function frameOf(f,t){const v=document.createElement('video'),u=URL.createObjectURL(f);v.src=u;v.muted=true;v.preload='auto';try{await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error(T('Kein Video oder Format nicht lesbar.','Not a video or unreadable format.')))});v.currentTime=Math.min(+t||0,Math.max(0,v.duration-.05));await new Promise(r=>v.onseeked=r);
+  if(!v.videoWidth)throw new Error(T('Diese Datei hat kein Bild.','This file has no picture.'));const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return await toBlob(c,'image/png')}finally{URL.revokeObjectURL(u)}}
+async function sheetOf(f){await loadJS(CDN.xlsx);if(/\.json$/i.test(f.name)){let d=JSON.parse(await f.text());if(!Array.isArray(d))d=Object.values(d).find(Array.isArray)||[d];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,Array.isArray(d[0])?XLSX.utils.aoa_to_sheet(d):XLSX.utils.json_to_sheet(d),'Tabelle1');return wb}
+  if(/\.(csv|tsv)$/i.test(f.name))return XLSX.read(await f.text(),{type:'string',FS:/\.tsv$/i.test(f.name)?'\t':undefined});return XLSX.read(await f.arrayBuffer(),{type:'array'})}
+async function pptxText(f){await loadJS(CDN.jszip);const z=await JSZip.loadAsync(f),names=Object.keys(z.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>+a.match(/\d+/)-+b.match(/\d+/));const slides=[];
+  for(const n of names){const x=new DOMParser().parseFromString(await z.file(n).async('string'),'application/xml');const paras=[...x.getElementsByTagNameNS('*','p')].filter(p=>p.namespaceURI?.includes('drawingml')).map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(s=>s.trim());slides.push(paras)}return slides}
+const CONV={
+ async bild(f,o){const n=base(f.name),q=+o.q||.92;if(o.to==='ico')return out(n+'.ico',await icoOf(f));if(o.to==='pdf')return out(n+'.pdf',await imagesToPDF([f],o));
+  const type={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[o.to],c=await canvasOf(f,+o.w||0,o.to==='jpg'?'#fff':null),b=await toBlob(c,type,q);if(b.type!==type)throw new Error(T('Dieser Browser kann kein ','This browser cannot write ')+o.to.toUpperCase());out(n+'.'+o.to,b,'image')},
+ async pdf(f,o){const n=base(f.name),L=await pdfjs(),doc=await L.getDocument({data:await f.arrayBuffer()}).promise;
+  if(o.to==='txt'){let t='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();let last=null;t+=(i>1?'\n\n':'')+c.items.map(it=>{const y=it.transform[5],s=(last!==null&&Math.abs(y-last)>2?'\n':'')+it.str;last=y;return s}).join('')}return out(n+'.txt',new Blob([t],{type:'text/plain;charset=utf-8'}),'text')}
+  for(let i=1;i<=doc.numPages;i++){busy(`${f.name}: ${T('Seite','page')} ${i}/${doc.numPages}`);const p=await doc.getPage(i),vp=p.getViewport({scale:+o.s||2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
+   out(`${n}-${T('Seite','page')}-${i}.${o.to}`,await toBlob(c,o.to==='jpg'?'image/jpeg':'image/png',.92),'image')}},
+ async medien(f,o){const n=base(f.name);if(o.to==='frame')return out(n+'.png',await frameOf(f,o.t),'image');const b=await audioOf(f);if(o.to==='wav')return out(n+'.wav',wav(b),'audio');busy(f.name+': MP3 …');out(n+'.mp3',await mp3(b,o.br),'audio')},
+ async tabelle(f,o){const n=base(f.name),wb=await sheetOf(f);const many=wb.SheetNames.length>1;
+  if(o.to==='xlsx'){const d=XLSX.write(wb,{bookType:'xlsx',type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});const r=results.length;out(n+'.xlsx',new Blob([d],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'table');results[r].rows=rows.map(x=>x.map(String));return}
+  for(const s of wb.SheetNames){const ws=wb.Sheets[s],nm=many?`${n} – ${s}`:n;if(o.to==='csv'){const r=results.length;out(nm+'.csv',new Blob(['\ufeff'+XLSX.utils.sheet_to_csv(ws,{FS:';'})],{type:'text/csv;charset=utf-8'}),'table');results[r].rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map(x=>x.map(String))}
+   else if(o.to==='json')out(nm+'.json',new Blob([JSON.stringify(XLSX.utils.sheet_to_json(ws,{defval:''}),null,2)],{type:'application/json'}));else out(nm+'.html',new Blob([htmlDoc(nm,XLSX.utils.sheet_to_html(ws,{header:'',footer:''}))],{type:'text/html'}))}showRes()},
+ async word(f,o){await loadJS(CDN.mammoth);const n=base(f.name),buf=await f.arrayBuffer();if(o.to==='txt')return out(n+'.txt',new Blob([(await mammoth.extractRawText({arrayBuffer:buf})).value],{type:'text/plain;charset=utf-8'}),'text');
+  const html=(await mammoth.convertToHtml({arrayBuffer:buf})).value;if(o.to==='html'){const r=results.length;out(n+'.html',new Blob([htmlDoc(n,html)],{type:'text/html'}),'text');results[r].html=html;return}out(n+'.md',new Blob([htmlToMd(html)],{type:'text/markdown;charset=utf-8'}),'text')},
+ async text(f,o){const n=base(f.name),src=await f.text(),isMd=/\.(md|markdown)$/i.test(f.name),isHtml=/\.html?$/i.test(f.name)||/^\s*<(!doctype|html)/i.test(src);
+  const html=isHtml?src:isMd?mdToHtml(src):'<p>'+esc(src).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')+'</p>';const plain=isHtml?(new DOMParser().parseFromString(src,'text/html').body.innerText||new DOMParser().parseFromString(src,'text/html').body.textContent):isMd?(()=>{const d=document.createElement('div');d.innerHTML=mdToHtml(src);return d.innerText||d.textContent})():src;
+  if(o.to==='html'){const r=results.length;out(n+'.html',new Blob([isHtml?src:htmlDoc(n,html)],{type:'text/html'}),'text');results[r].html=html;return}
+  if(o.to==='txt')return out(n+'.txt',new Blob([plain],{type:'text/plain;charset=utf-8'}),'text');if(o.to==='md')return out(n+'.md',new Blob([isMd?src:isHtml?htmlToMd(src):src],{type:'text/markdown;charset=utf-8'}),'text');
+  out(n+'.pdf',await textToPDF(plain,n))},
+ async pptx(f,o){const n=base(f.name),S=await pptxText(f);const t=o.to==='md'?S.map((p,i)=>`## ${T('Folie','Slide')} ${i+1}${p[0]?': '+p[0]:''}\n\n`+p.slice(1).map(x=>'- '+x).join('\n')).join('\n\n'):S.map((p,i)=>`— ${T('Folie','Slide')} ${i+1} —\n`+p.join('\n')).join('\n\n');out(n+(o.to==='md'?'.md':'.txt'),new Blob([t],{type:'text/plain;charset=utf-8'}),'text')}};
+render();
+</script>
+<script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-i18n-en.js?v=4"></script><script src="wk-i18n.js?v=1"></script>
+</body>
+</html>

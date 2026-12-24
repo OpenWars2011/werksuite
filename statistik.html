@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Nutzungsstatistik – WerkSuite</title>
+<style>
+:root{--bg:#0f0d10;--card:#17141a;--card2:#1d1920;--line:#2c2630;--text:#f3eff2;--muted:#a59aa3;--acc:#ff7a1a;--bar:#7c5cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}header h1{font-size:20px;margin:0;flex:1}header h1 a{color:var(--muted);font-weight:400;font-size:14px;text-decoration:none}
+input,select{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+.btn{background:linear-gradient(135deg,#ff7a1a,#ff4d4d);border:0;color:#fff;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 60px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.tile b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.tile span{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:16px}.card h2{font-size:15px;margin:0 0 10px}
+.apps div{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13.5px}.apps .n{width:120px}.apps .b{height:16px;background:var(--bar);border-radius:4px}.apps .v{color:var(--muted);font-variant-numeric:tabular-nums}
+.msg{color:var(--muted);text-align:center;padding:40px}.err{color:#ff8787}svg text{fill:var(--muted);font:11px system-ui}
+</style>
+</head>
+<body>
+<header><h1>📈 Nutzungsstatistik <a href="index.html">← WerkSuite</a></h1>
+  <input type="password" id="k" placeholder="Statistik-Schlüssel" autocomplete="off"><select id="d"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option></select><button class="btn" id="go">Anzeigen</button></header>
+<main><div id="out"><div class="msg">Statistik-Schlüssel eingeben. Er wird beim Einrichten des Servers festgelegt (siehe README im Server-Ordner) und nur in diesem Browser gespeichert.</div></div></main>
+<script src="wk-pro.js?v=6"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#k').value=localStorage.getItem('wk-stat-key')||'';
+const pct=(a,b)=>b?Math.round(100*a/b)+' %':'–';
+async function show(){const S=(window.WKPRO?.config?.kiServer||'').replace(/\/$/,''),O=$('#out');if(!S){O.innerHTML='<div class="msg err">In wk-pro.js ist noch keine Server-Adresse (kiServer) eingetragen.</div>';return}
+  const key=$('#k').value.trim();if(!key)return;localStorage.setItem('wk-stat-key',key);O.innerHTML='<div class="msg">Lade …</div>';
+  let r;try{r=await fetch(S+'/statistik?tage='+$('#d').value,{headers:{'X-Schluessel':key}})}catch(e){O.innerHTML='<div class="msg err">Server nicht erreichbar.</div>';return}
+  const j=await r.json().catch(()=>({}));if(!r.ok){O.innerHTML=`<div class="msg err">${esc(j.fehler||'Fehler '+r.status)}</div>`;return}
+  const D=j.tage.slice().reverse(),sum=k=>D.reduce((s,d)=>s+(d[k]||0),0),dev=sum('geraete'),last7=D.slice(-7).reduce((s,d)=>s+d.geraete,0),apps={};D.forEach(d=>Object.entries(d.apps||{}).forEach(([a,n])=>apps[a]=(apps[a]||0)+n));
+  const A=Object.entries(apps).sort((a,b)=>b[1]-a[1]),amax=A[0]?.[1]||1,max=Math.max(1,...D.map(d=>d.geraete)),W=1000,H=180,bw=W/D.length;
+  O.innerHTML=`<div class="tiles"><div class="tile"><b>${D.at(-1).geraete}</b><span>Geräte heute</span></div><div class="tile"><b>${Math.round(last7/Math.min(7,D.length))}</b><span>Ø Geräte pro Tag (7 Tage)</span></div><div class="tile"><b>${sum('neu')}</b><span>neue Geräte (${D.length} Tage)</span></div>
+   <div class="tile"><b>${pct(sum('pro'),dev)}</b><span>mit Pro</span></div><div class="tile"><b>${pct(sum('en'),dev)}</b><span>auf Englisch</span></div><div class="tile"><b>${pct(sum('desktop'),dev)}</b><span>Desktop-Version</span></div></div>
+   <div class="card"><h2>Geräte pro Tag</h2><svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Geräte pro Tag">${D.map((d,i)=>{const h=Math.round(H*d.geraete/max);return`<rect x="${i*bw+bw*.15}" y="${H-h}" width="${bw*.7}" height="${h}" rx="2" fill="#7c5cff"><title>${d.tag}: ${d.geraete} Geräte, ${d.neu} neu</title></rect>`}).join('')}
+    <text x="0" y="${H+16}">${D[0].tag}</text><text x="${W}" y="${H+16}" text-anchor="end">${D.at(-1).tag}</text><text x="${W}" y="12" text-anchor="end">max ${max}</text></svg></div>
+   <div class="card apps"><h2>App-Starts (${D.length} Tage)</h2>${A.length?A.map(([a,n])=>`<div><span class="n">${esc(a)}</span><span class="b" style="width:${Math.max(2,70*n/amax)}%"></span><span class="v">${n}</span></div>`).join(''):'<div class="msg">Noch keine Daten.</div>'}</div>
+   <p style="color:var(--muted);font-size:12.5px">Anonym: ohne Cookies und ohne Kennung. Ein Gerät wird höchstens einmal pro Tag gezählt. Wer „Do Not Track“ eingeschaltet oder die Statistik abgeschaltet hat, wird nicht gezählt.</p>`}
+$('#go').onclick=show;$('#k').onkeydown=e=>{if(e.key==='Enter')show()};if($('#k').value)setTimeout(show,300);
+</script>
+</body>
+</html>

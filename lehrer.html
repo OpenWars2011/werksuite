@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   <textarea id="key" rows="2" placeholder="Schlüssel einfügen …"></textarea><div class="row" style="margin-top:8px"><button class="btn go" id="mk">Link erstellen</button><span id="km" class="muted"></span></div>
   <input id="link" readonly style="margin-top:8px;display:none"></div>
 </main>
-<script src="wk-pro.js?v=5"></script>
+<script src="wk-pro.js?v=6"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DB=()=>new Promise((res,rej)=>{const r=indexedDB.open('werksuite-abgaben',1);r.onupgradeneeded=()=>r.result.createObjectStore('a',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -56,6 +56,7 @@ $('#mk').onclick=async()=>{const k=$('#key').value.trim().replace(/\s+/g,'');con
   const l=location.origin.startsWith('http')?location.href.replace(/[^/]*$/,''):'https://openwars2011.github.io/werksuite/';$('#link').value=l+'index.html#lizenz='+k;$('#link').style.display='block';$('#link').select();$('#km').innerHTML='<span class="ok">✓ '+(inf.t==='schule'?'Schullizenz':'Lizenz')+' für '+esc(inf.e||'')+(inf.x?' bis '+new Date(inf.x).toLocaleDateString('de-CH'):'')+'</span> – Link kopieren und an die Klasse schicken.'};
 addEventListener('beforeunload',e=>{if(peer){e.preventDefault();e.returnValue=''}});list();
 </script>
-<script src="wk-i18n-en.js?v=3"></script><script src="wk-i18n.js?v=1"></script>
+<script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-i18n-en.js?v=4"></script><script src="wk-i18n.js?v=1"></script>
 </body>
 </html>

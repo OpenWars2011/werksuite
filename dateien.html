@@ -24,6 +24,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.filters{display:flex
 <header>
   <h1>📁 Meine Dateien <a href="index.html">← WerkSuite</a></h1>
   <input type="search" id="q" placeholder="Projekte durchsuchen …">
+  <button class="btn" id="cloud" title="Projekte über die Cloud auf allen deinen Geräten nutzen (Pro)">☁ Cloud-Sync</button>
   <button class="btn" id="imp" title="Sicherungsdatei (.werksuite) einlesen">⬆ Sicherung laden</button>
   <button class="btn pri" id="exp" title="Alle Projekte, Versionen und Einstellungen als eine Datei herunterladen">⬇ Alles sichern</button>
 </header>
@@ -31,7 +32,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.filters{display:flex
   <div class="filters" id="filters"></div>
   <div class="stat" id="stat"></div>
   <div class="grid" id="grid"></div>
-  <div class="note"><b>Wo liegen meine Dateien?</b> Nur in diesem Browser auf diesem Gerät – nichts geht in eine Cloud. Wenn du den Browserverlauf ganz löschst, sind auch die Projekte weg. Darum ab und zu <b>„Alles sichern“</b> drücken: Du bekommst eine einzige Datei, die du auf einem anderen Gerät mit <b>„Sicherung laden“</b> wieder einliest.</div>
+  <div class="note"><b>Wo liegen meine Dateien?</b> Nur in diesem Browser auf diesem Gerät – ausser du schaltest <b>☁ Cloud-Sync</b> ein (Pro, verschlüsselt). Wenn du den Browserverlauf ganz löschst, sind auch die Projekte weg. Darum ab und zu <b>„Alles sichern“</b> drücken: Du bekommst eine einzige Datei, die du auf einem anderen Gerät mit <b>„Sicherung laden“</b> wieder einliest.</div>
 </main>
 <div id="toast"></div>
 <script>
@@ -76,19 +77,24 @@ async function enc(v){if(v==null||typeof v!=='object')return v;if(v instanceof B
   if(Array.isArray(v)){const o=[];for(const x of v)o.push(await enc(x));return o}const o={};for(const k of Object.keys(v))o[k]=await enc(v[k]);return o}
 function dec(v){if(v==null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(dec);switch(v.__wk){case'blob':return v.name?new File([unb64(v.d)],v.name,{type:v.type}):new Blob([unb64(v.d)],{type:v.type});case'ab':return unb64(v.d);case'ta':return new (globalThis[v.c]||Uint8Array)(unb64(v.d));case'date':return new Date(v.d);
   case'img':return new ImageData(new Uint8ClampedArray(unb64(v.d)),v.w,v.h);case'map':return new Map(dec(v.d));case'set':return new Set(dec(v.d))}const o={};for(const k of Object.keys(v))o[k]=dec(v[k]);return o}
-$('#exp').onclick=async()=>{const btn=$('#exp');btn.disabled=true;btn.textContent='⏳ Sichere …';try{const out={format:'werksuite-backup',v:1,date:new Date().toISOString(),dbs:{},ls:{}};
+const LOCAL_ONLY=k=>k==='werksuite-lizenz'||/^wk-(sync|stat)/.test(k);
+async function buildBackup(){const out={format:'werksuite-backup',v:1,date:new Date().toISOString(),dbs:{},ls:{}};
   for(const n of await dbNames()){const d=await openDB(n),S={};for(const s of d.objectStoreNames){const st=d.transaction(s).objectStore(s);S[s]={keyPath:st.keyPath,autoIncrement:st.autoIncrement,indexes:[...st.indexNames].map(x=>{const i=st.index(x);return{n:x,k:i.keyPath,u:i.unique}}),rows:await enc(await rows(d,s))}}out.dbs[n]={version:d.version,stores:S};d.close()}
-  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='werksuite-lizenz')out.ls[k]=localStorage.getItem(k)}
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!LOCAL_ONLY(k))out.ls[k]=localStorage.getItem(k)}return out}
+$('#exp').onclick=async()=>{const btn=$('#exp');btn.disabled=true;btn.textContent='⏳ Sichere …';try{const out=await buildBackup();
   const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`WerkSuite-Sicherung-${new Date().toISOString().slice(0,10)}.werksuite`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Sicherung heruntergeladen ('+kb(blob.size)+')')}
   catch(e){alert('Sicherung fehlgeschlagen: '+e.message)}btn.disabled=false;btn.textContent='⬇ Alles sichern'};
 $('#imp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.werksuite,.json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const B=JSON.parse(await f.text());if(B.format!=='werksuite-backup')throw new Error('Das ist keine WerkSuite-Sicherung.');
   if(!confirm(`Sicherung vom ${new Date(B.date).toLocaleString('de-CH')} laden?\n\nProjekte mit gleichem Namen werden überschrieben, andere bleiben erhalten. Schließe vorher alle offenen WerkSuite-Apps.`))return;
+  await applyBackup(B);toast('Sicherung geladen');load()}catch(e){alert('Laden fehlgeschlagen: '+e.message)}};i.click()};
+async function applyBackup(B){if(B.format!=='werksuite-backup')throw new Error('Das ist keine WerkSuite-Sicherung.');
   for(const [n,D] of Object.entries(B.dbs)){let d=await openDB(n);const missing=Object.keys(D.stores).filter(s=>!d.objectStoreNames.contains(s));
    if(missing.length){const v=Math.max(d.version+1,D.version);d.close();d=await new Promise((res,rej)=>{const r=indexedDB.open(n,v);r.onupgradeneeded=()=>{for(const s of missing){const S=D.stores[s],st=r.result.createObjectStore(s,{keyPath:S.keyPath??undefined,autoIncrement:S.autoIncrement});for(const x of S.indexes||[])st.createIndex(x.n,x.k,{unique:x.u})}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blockiert – bitte offene WerkSuite-Apps schließen'))})}
    for(const [s,S] of Object.entries(D.stores)){const rs=dec(S.rows);await new Promise((res,rej)=>{const t=d.transaction(s,'readwrite'),st=t.objectStore(s);for(const [k,v] of rs)st.keyPath!=null?st.put(v):st.put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}d.close()}
-  for(const [k,v] of Object.entries(B.ls||{}))localStorage.setItem(k,v);toast('Sicherung geladen');load()}catch(e){alert('Laden fehlgeschlagen: '+e.message)}};i.click()};
+  for(const [k,v] of Object.entries(B.ls||{}))if(!LOCAL_ONLY(k))localStorage.setItem(k,v)}
 load();
 </script>
-<script src="wk-i18n-en.js?v=3"></script><script src="wk-i18n.js?v=1"></script>
+<script src="wk-pro.js?v=6"></script><script src="wk-sync.js?v=1"></script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-i18n-en.js?v=4"></script><script src="wk-i18n.js?v=1"></script>
 </body>
 </html>
