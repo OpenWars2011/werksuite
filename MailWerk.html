@@ -95,6 +95,6 @@ $('#notify').onclick=async()=>{if(!('Notification' in window))return toast('Bena
 try{const th=store.get('ws-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}$('#theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;store.set('ws-theme',n)};
 init();pollT=setInterval(()=>{if(!document.hidden||notifyOn)poll(false)},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(false)});
 </script>
-<script src="wk-pro.js?v=3"></script><script src="wk-plus.js?v=8"></script>
+<script src="wk-pro.js?v=4"></script><script src="wk-werbung.js?v=1"></script><script src="wk-plus.js?v=8"></script>
 </body>
 </html>

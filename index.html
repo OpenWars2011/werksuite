@@ -217,7 +217,7 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
     <h2>Warum WerkSuite?</h2>
     <p class="sec-lead">Gebaut für die Schule, das Hobby und schnelle Arbeit – ohne Hürden.</p>
     <div class="feat">
-      <div class="f"><div class="e">🔒</div><h4>Privat</h4><p>Alles läuft lokal. Keine Uploads, keine Konten, keine Werbung.</p></div>
+      <div class="f"><div class="e">🔒</div><h4>Privat</h4><p>Alles läuft lokal. Keine Uploads, keine Konten, kein Tracking, keine fremde Werbung.</p></div>
       <div class="f"><div class="e">⌨️</div><h4>Vertraute Bedienung</h4><p>Menüs und Tastenkürzel wie in den bekannten Profi-Programmen.</p></div>
       <div class="f"><div class="e">⚡</div><h4>Sofort startklar</h4><p>Ein Klick und los – oder als App installieren und offline nutzen.</p></div>
       <div class="f"><div class="e">💸</div><h4>Gratis – Pro für CHF 2.–</h4><p>Alle Grundfunktionen kostenlos. Profi-Extras mit WerkSuite Pro, jederzeit kündbar.</p></div>
@@ -234,10 +234,10 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
     <p class="sec-lead">Alles Wichtige ist gratis. Pro ist für alle, die mehr wollen – und unterstützt die Weiterentwicklung.</p>
     <div class="plans" style="display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:860px;margin:0 auto">
       <div class="app" style="--c:#64748b;--c2:#94a3b8"><h3>Gratis</h3><div style="font-size:34px;font-weight:800;margin:6px 0">CHF 0.–</div><p class="tag">für immer</p>
-        <ul><li>Alle 16 Programme</li><li>Alle Grundwerkzeuge, Menüs und Tastenkürzel</li><li>Export (PNG, PDF, DOCX, XLSX, PPTX, MP4 …)</li><li>Befehlssuche, Hell-/Dunkelmodus</li><li>Offline nutzbar, ohne Konto</li></ul>
+        <ul><li>Alle 16 Programme</li><li>Alle Grundwerkzeuge, Menüs und Tastenkürzel</li><li>Export (PNG, PDF, DOCX, XLSX, PPTX, MP4 …)</li><li>Befehlssuche, Hell-/Dunkelmodus</li><li>Offline nutzbar, ohne Konto</li><li>Mit dezenten Hinweisen (eigene Werbung, kein Tracking)</li></ul>
         <div class="acts"><a class="btn dark" href="#apps">Jetzt loslegen</a></div></div>
       <div class="app" style="--c:#7c5cff;--c2:#ec4899;outline:2px solid #7c5cff"><h3>★ Pro</h3><div style="font-size:34px;font-weight:800;margin:6px 0">CHF 2.–<span style="font-size:15px;font-weight:500;color:var(--muted)"> / Monat</span></div><p class="tag">jederzeit kündbar</p>
-        <ul><li>Alles aus Gratis</li><li>Aktionen &amp; Stapelverarbeitung</li><li>WerkSuite-Ablage zwischen allen Apps</li><li>Hintergrund entfernen, Bildnachzeichner, Rauschminderung</li><li>Lokale Masken, Videobereiche, Referentenansicht</li><li>Website-Export, Vorlagen, Datenüberprüfung</li></ul>
+        <ul><li>Alles aus Gratis – <b>ohne Werbung</b></li><li>KI-Schreiben, KI-Untertitel, Hintergrund entfernen</li><li>Aktionen &amp; Stapelverarbeitung</li><li>WerkSuite-Ablage zwischen allen Apps</li><li>Hintergrund entfernen, Bildnachzeichner, Rauschminderung</li><li>Lokale Masken, Videobereiche, Referentenansicht</li><li>Website-Export, Vorlagen, Datenüberprüfung</li></ul>
         <div class="acts"><button class="btn go" onclick="WKPRO.open()">Pro holen →</button><button class="btn dark" onclick="WKPRO.open()">Lizenzschlüssel eingeben</button><span class="meta">Zahlung über Stripe · <a href="rechtliches.html" style="color:inherit">AGB &amp; Datenschutz</a></span></div></div>
     </div>
   </section>
@@ -297,6 +297,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 [['szP','PixelWerk'],['szD','PDFWerk'],['szV','VideoWerk'],['szF','FotoWerk'],['szK','VektorWerk'],['szM','MotionWerk'],['szTextWerk','TextWerk'],['szTabellenWerk','TabellenWerk'],['szFolienWerk','FolienWerk'],['szKlangWerk','KlangWerk'],['szLayoutWerk','LayoutWerk'],['szProtoWerk','ProtoWerk'],['szTrickWerk','TrickWerk'],['szCADWerk','CADWerk'],['szMaterialWerk','MaterialWerk'],['szTexturWerk','TexturWerk'],['szA','WerkSuite']].forEach(([id,n])=>fetch('downloads/'+n+'.zip',{method:'HEAD'}).then(r=>{const l=+r.headers.get('content-length');if(l)$('#'+id).textContent+=' · '+kb(l)}).catch(()=>{}));
 </script>
-<script src="wk-pro.js?v=3"></script><script src="wk-tessera.js?v=2"></script><script src="wk-plus.js?v=8"></script>
+<script src="wk-pro.js?v=4"></script><script src="wk-tessera.js?v=2"></script><script src="wk-plus.js?v=8"></script>
 </body>
 </html>
