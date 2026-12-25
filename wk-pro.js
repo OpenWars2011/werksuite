@@ -1,7 +1,8 @@
 /* WerkSuite Pro – Lizenzprüfung (signierte Schlüssel, offline), Freischalt-Dialog, Pro-Sperre */
 (()=>{
 /* ====== EINSTELLUNGEN (hier anpassen) ====== */
-const CONFIG={kiServer:'',   // Adresse des WerkSuite-Servers (Online-KI, Cloud-Sync, Statistik), z. B. 'https://werksuite-ki.NAME.workers.dev'
+const CONFIG={kiServer:'https://werksuite-ki.apexo-bank.workers.dev',onlineKi:false,   // onlineKi erst auf true, wenn ANTHROPIC_API_KEY auf dem Server hinterlegt ist
+    // Adresse des WerkSuite-Servers (Online-KI, Cloud-Sync, Statistik), z. B. 'https://werksuite-ki.NAME.workers.dev'
  
   stripeMonat:'https://buy.stripe.com/eVq5kD1ZBg2EeslaOAdjO01',   // Stripe-Zahlungslink für CHF 2.–/Monat
   stripeJahr:'',    // optional: Stripe-Zahlungslink für CHF 20.–/Jahr

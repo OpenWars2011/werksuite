@@ -31,7 +31,7 @@ npx wrangler deploy
 
 `deploy` zeigt eine Adresse wie `https://werksuite-ki.DEINNAME.workers.dev`.
 Diese in `wk-pro.js` ganz oben bei `kiServer:''` eintragen, z. B. `kiServer:'https://werksuite-ki.DEINNAME.workers.dev'`.
-Danach die Website wie gewohnt hochladen. Pro-Kunden sehen bei KI-Schreiben dann „Online (Pro, beste Qualität)“.
+Für die Online-KI dort zusätzlich `onlineKi:true` setzen (erst wenn `ANTHROPIC_API_KEY` hinterlegt ist). Danach die Website wie gewohnt hochladen. Pro-Kunden sehen bei KI-Schreiben dann „Online (Pro, beste Qualität)“.
 
 ## Statistik-Schlüssel (für `statistik.html`)
 

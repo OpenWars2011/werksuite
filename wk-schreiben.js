@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- Motor ---------- */
 let builtin=null,gens={},stopper=null,busy=false;
 async function builtinOK(){try{if(!self.LanguageModel)return false;const a=await LanguageModel.availability({expectedInputs:[{type:'text',languages:['de','en']}],expectedOutputs:[{type:'text',languages:['de']}]});return a==='available'}catch(e){return false}}
-const SERVER=()=>(window.WKPRO&&WKPRO.config&&WKPRO.config.kiServer||'').replace(/\/$/,'');
+const SERVER=()=>(window.WKPRO&&WKPRO.config&&WKPRO.config.onlineKi&&WKPRO.config.kiServer||'').replace(/\/$/,'');
 async function engine(){const pref=LS.get('wk-ki-modell','auto');if(SERVER()&&(pref==='online'||pref==='auto'&&window.WKPRO&&WKPRO.pro))return{kind:'online',name:'Online-KI (Claude Haiku, Pro)'};if((pref==='auto'||pref==='browser')&&await builtinOK())return{kind:'browser',name:'Browser-KI (eingebaut)'};
   const gpu=await WerkKI.hasGPU();const k=pref==='klein'||pref==='gross'?pref:gpu?'gross':'klein';const M=MODELS[k];if(M.device==='webgpu'&&!gpu)return{kind:'local',key:'klein',...MODELS.klein};return{kind:'local',key:k,...M}}
 async function generate(messages,{onToken,maxTokens=600}={}){const E=await engine();busy=true;try{

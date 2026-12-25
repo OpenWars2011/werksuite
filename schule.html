@@ -38,7 +38,7 @@ h2{font-size:26px;margin:48px 0 8px}.steps{counter-reset:s;display:grid;gap:12px
  <h2>So funktioniert's</h2>
  <div class="steps"><div>Die Schule erhält einen Schullizenz-Schlüssel.</div><div>Die Lehrperson erstellt auf der <a href="lehrer.html">Lehrer-Seite</a> daraus einen Link und schickt ihn der Klasse.</div><div>Wer den Link öffnet, hat WerkSuite Pro – ohne Anmeldung.</div><div>Für Aufgaben: Abgabe auf der Lehrer-Seite starten, Code an die Tafel – fertig.</div></div>
 </main>
-<script src="wk-pro.js?v=6"></script>
+<script src="wk-pro.js?v=7"></script>
 <script>
 document.querySelectorAll('[data-anf]').forEach(b=>b.onclick=()=>{const k=window.WKPRO?.config?.kontakt;const t=b.dataset.anf==='schule'?'Anfrage Schullizenz WerkSuite':'Anfrage Gratis-Lizenz für Lehrpersonen';
   if(!k){document.getElementById('msg').textContent='Die Kontaktadresse wird gerade eingerichtet – bitte später noch einmal versuchen.';return}

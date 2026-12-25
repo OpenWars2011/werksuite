@@ -1,5 +1,5 @@
 /* WerkSuite â€“ Offline-UnterstÃ¼tzung */
-const CACHE='werksuite-v25';
+const CACHE='werksuite-v26';
 const APP=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'PixelWerk.html','pw-filters.js','pw-layers.js','pw-ui.js','pw-extra.js',
  'PDFWerk.html','pdf-core.js','pdf-edit.js','pdf-tools.js','pdf-tools2.js','pdf-erase.js','pdf-menu.js','pdf-extra.js',
