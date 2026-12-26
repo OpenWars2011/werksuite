@@ -1,1 +1,1 @@
-window.WK_VERSION='2.5';
+window.WK_VERSION='2.6';

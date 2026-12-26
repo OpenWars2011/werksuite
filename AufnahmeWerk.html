@@ -44,5 +44,5 @@ $('#takes').onclick=async e=>{const d=e.target.dataset;if(d.s!=null){const t=T[d
 $('#rec').onclick=start;$('#stop').onclick=stop;$('#pau').onclick=()=>{if(mr.state==='recording'){mr.pause();vorher=dauer();t0=0;$('#pau').textContent='▶ Weiter'}else{mr.resume();t0=performance.now();$('#pau').textContent='⏸ Pause'}ui()};
 $('#notiz').value=localStorage.getItem('wk-aufnahme-notiz')||'';$('#notiz').oninput=e=>localStorage.setItem('wk-aufnahme-notiz',e.target.value);
 addEventListener('beforeunload',e=>{if(laeuft||ungesp)e.preventDefault()});if(!navigator.mediaDevices||!window.MediaRecorder){$('#rec').disabled=true;$('#info').textContent='Dieser Browser kann hier nicht aufnehmen. Öffne die Seite über die WerkSuite-Webadresse in Chrome, Edge, Firefox oder Safari.'}else geraete();ui();
-</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=2"></script><script src="wk-i18n-en.js?v=7"></script><script src="wk-i18n.js?v=2"></script><script src="wk-tour.js?v=1"></script>
+</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=2"></script><script src="wk-i18n-en.js?v=8"></script><script src="wk-i18n.js?v=2"></script><script src="wk-tour.js?v=1"></script>
 </body></html>

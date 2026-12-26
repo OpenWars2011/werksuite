@@ -1,0 +1,47 @@
+{
+ "name": {
+  "message": "WerkSuite Screenshot"
+ },
+ "beschreibung": {
+  "message": "Take screenshots of web pages and edit them in PixelWerk, open them in PDFWerk or save them as an image."
+ },
+ "bereich": {
+  "message": "Select an area"
+ },
+ "sichtbar": {
+  "message": "Visible part"
+ },
+ "ganz": {
+  "message": "Whole page"
+ },
+ "wohin": {
+  "message": "Open in"
+ },
+ "speichern": {
+  "message": "Save"
+ },
+ "bild": {
+  "message": "Open image in PixelWerk"
+ },
+ "foto": {
+  "message": "Open area in PixelWerk"
+ },
+ "hinweis": {
+  "message": "Drag a frame. Esc cancels."
+ },
+ "laeuft": {
+  "message": "Capturing the page …"
+ },
+ "nicht": {
+  "message": "This page cannot be captured. Browser pages and the extension store are blocked."
+ },
+ "fehler": {
+  "message": "That did not work. Please try again."
+ },
+ "werkzeuge": {
+  "message": "All tools"
+ },
+ "dateiname": {
+  "message": "Screenshot"
+ }
+}

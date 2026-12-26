@@ -7,8 +7,10 @@
    /melden, /verwaltung   Inhalte melden, prüfen, löschen
    /lizenz/stripe Lizenz nach Stripe-Zahlung automatisch ausstellen und verlängern
    /familie       Familien-Abo, siehe familie.js
+   /scan          Handy als Scanner, siehe scan.js
    /empfehlen     Weiterempfehlen: 14 Tage Pro für Eingeladene, 30 Tage Pro je 3 Eingeladene */
 import { familie } from "./familie.js";
+import { scan } from "./scan.js";
 import { spiele, spieleListe, spieleAktion } from "./spiele.js";
 const DAY = 86400, MB = 1048576;
 const TEILEN_MAX = 10 * MB, SEITE_MAX = 3 * MB, FORM_MAX = 60000, ANTWORT_MAX = 40000, ANTWORTEN_MAX = 500, VORLAGE_MAX = 2 * MB;
@@ -206,6 +208,7 @@ export async function extra(request, env, origin, url, path, m, c) {
   }
 
   /* ---------- Familien-Abo ---------- */
+  if (seg[0] === "scan") return scan(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, token });
   if (seg[0] === "familie") return familie(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit });
 
   /* ---------- Weiterempfehlen ---------- */

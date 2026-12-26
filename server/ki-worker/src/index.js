@@ -9,6 +9,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { extra, seiteZeigen } from "./extra.js";
 import { spielbild } from "./spiele.js";
+import { aufraeumen } from "./scan.js";
 
 const PUBLIC_KEY = { kty: "EC", x: "R80J1ykASOTMU4eMFWWTSh8Skkx6ldfZtPU-yt1F7ck", y: "P8B6TMG_F-04ZRv5zKRkzH1jVoCdI2ZUisJS0_OvSvw", crv: "P-256" };
 const MAX_INPUT = 12000;          // Zeichen pro KI-Auftrag
@@ -16,9 +17,9 @@ const MAX_OUTPUT = 2000;          // Tokens pro Antwort
 const PER_MINUTE = 10;            // KI-Aufträge pro Minute und Lizenz
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
-const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
+const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "scan", "schnell", "erweiterung", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
 
-const MINI = "pdf-merge split-pdf compress-pdf sign-pdf organize-pdf rotate-pdf page-numbers watermark-pdf pdf-to-jpg jpg-to-pdf pdf-to-text compress-image crop-image blur-image heic-to-jpg webp-to-jpg png-to-jpg qr-code cut-mp3 video-to-mp3 video-to-gif voice-recorder word-counter csv-to-excel".split(" ").map((x) => "mini-" + x).concat("mini");   // Mini-Werkzeuge (werkzeuge/)
+const MINI = "tool-chain pdf-merge split-pdf compress-pdf sign-pdf organize-pdf rotate-pdf page-numbers watermark-pdf pdf-to-jpg jpg-to-pdf pdf-to-text compress-image crop-image blur-image heic-to-jpg webp-to-jpg png-to-jpg qr-code cut-mp3 video-to-mp3 video-to-gif voice-recorder word-counter csv-to-excel".split(" ").map((x) => "mini-" + x).concat("mini");   // Mini-Werkzeuge (werkzeuge/)
 
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 let pk = null;
@@ -202,4 +203,5 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     return handle(request, env, client);
   },
+  async scheduled(_, env) { if (env.DB) await aufraeumen(env.DB); },   // liegen gebliebene Scans löschen
 };

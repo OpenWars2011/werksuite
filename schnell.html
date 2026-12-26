@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>WerkSuite Werkzeug</title>
+<!-- Zielseite für das Rechtsklick-Menü in Windows (kontext.ps1): zeigt ein Mini-Werkzeug, die gewählten Dateien stehen in eingang.js -->
+<link rel="stylesheet" href="werkzeuge/mini.css?v=2"><style>:root{--c:#7c5cff}main{padding-top:14px}h1{font-size:28px}</style></head>
+<body><main class="ws-noi18n"><h1 id="t"></h1><div id="w"></div><p class="hi" id="x"></p></main>
+<script>
+const NAMEN={'pdf-merge':['PDF zusammenfügen','Merge PDF'],'compress-pdf':['PDF verkleinern','Compress PDF'],'organize-pdf':['PDF-Seiten sortieren und löschen','Rearrange and delete PDF pages'],'sign-pdf':['PDF unterschreiben','Sign PDF'],'pdf-to-jpg':['PDF in JPG umwandeln','Convert PDF to JPG'],'jpg-to-pdf':['Bilder in PDF umwandeln','Convert images to PDF'],'compress-image':['Bild verkleinern','Compress image'],'heic-to-jpg':['HEIC in JPG umwandeln','Convert HEIC to JPG'],'webp-to-jpg':['WebP in JPG umwandeln','Convert WebP to JPG'],'video-to-mp3':['Video in MP3 umwandeln','Convert video to MP3'],'video-to-gif':['Video in GIF umwandeln','Convert video to GIF'],'cut-mp3':['Ton schneiden','Cut audio'],'csv-to-excel':['CSV in Excel umwandeln','Convert CSV to Excel'],'tool-chain':['Werkzeug-Kette','Tool chain']};
+const WZ=location.hash.slice(1) in NAMEN?location.hash.slice(1):'tool-chain',L=localStorage.getItem('wk-lang')||(/^de/.test(navigator.language)?'de':'en');history.replaceState(null,'',location.pathname);
+document.documentElement.lang=L==='en'?'en':'de';document.querySelector('#w').dataset.w=WZ;document.querySelector('#t').textContent=document.title=NAMEN[WZ][L==='en'?1:0];
+document.querySelector('#x').textContent=L==='en'?'The result is saved to your Downloads folder. The original stays as it is.':'Das Ergebnis landet in deinem Downloads-Ordner. Das Original bleibt, wie es ist.';
+/* Dateien aus dem Explorer holen, sobald das Werkzeug bereit ist */
+addEventListener('DOMContentLoaded',()=>{const s=document.createElement('script');s.src='eingang.js?t='+Date.now();s.onload=()=>{const d=window.__wkOpen;if(!d?.dateien||Date.now()-d.t>120000)return;const T={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',heic:'image/heic',heif:'image/heif',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm',m4v:'video/mp4',mkv:'video/x-matroska',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',flac:'audio/flac',csv:'text/csv'};
+ const F=d.dateien.map(f=>new File([Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0))],f.name,{type:T[f.name.split('.').pop().toLowerCase()]||''}));window.__wkOpen=null;const n=()=>MINI.uebergib(F);MINI.w[WZ]?n():setTimeout(n,500)};if(location.protocol==='file:'||/[?&]test/.test(location.search))document.head.append(s)});
+</script>
+<script src="scan-kern.js?v=1"></script><script src="werkzeuge/mini.js?v=2"></script><script src="werkzeuge/mini-pdf.js?v=2"></script><script src="werkzeuge/mini-bild.js?v=2"></script><script src="werkzeuge/mini-ton.js?v=2"></script><script src="werkzeuge/mini-kette.js?v=2"></script>
+</body></html>

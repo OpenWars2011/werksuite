@@ -1,0 +1,47 @@
+{
+ "name": {
+  "message": "WerkSuite Bildschirmfoto"
+ },
+ "beschreibung": {
+  "message": "Webseiten fotografieren und gleich in PixelWerk bearbeiten, in PDFWerk öffnen oder als Bild speichern."
+ },
+ "bereich": {
+  "message": "Bereich auswählen"
+ },
+ "sichtbar": {
+  "message": "Sichtbarer Teil"
+ },
+ "ganz": {
+  "message": "Ganze Seite"
+ },
+ "wohin": {
+  "message": "Öffnen in"
+ },
+ "speichern": {
+  "message": "Speichern"
+ },
+ "bild": {
+  "message": "Bild in PixelWerk öffnen"
+ },
+ "foto": {
+  "message": "Bereich in PixelWerk öffnen"
+ },
+ "hinweis": {
+  "message": "Zieh einen Rahmen. Esc bricht ab."
+ },
+ "laeuft": {
+  "message": "Seite wird fotografiert …"
+ },
+ "nicht": {
+  "message": "Diese Seite lässt sich nicht fotografieren. Browser-Seiten und der Erweiterungs-Shop sind gesperrt."
+ },
+ "fehler": {
+  "message": "Das hat nicht geklappt. Bitte nochmal versuchen."
+ },
+ "werkzeuge": {
+  "message": "Alle Werkzeuge"
+ },
+ "dateiname": {
+  "message": "Bildschirmfoto"
+ }
+}

@@ -95,6 +95,10 @@ npx wrangler d1 execute werksuite --remote --file=schema.sql
 
 Ohne Datenbank melden Galerie und Familien-Abo „noch nicht eingerichtet“, alles andere läuft weiter.
 
+### Handy als Scanner
+
+Nutzt dieselbe Datenbank. Nach dem Aktualisieren einmal `npx wrangler d1 execute werksuite --remote --file=schema.sql -y` ausführen, dann `npx wrangler deploy`. Die Seiten sind verschlüsselt und werden nach dem Abholen gelöscht. Ein Zeitplan (`crons` in `wrangler.toml`) räumt alle 15 Minuten Liegengebliebenes auf.
+
 ## Meldungen, Vorlagen und Spiele prüfen
 
 Auf `verwaltung.html` (gleicher Schlüssel wie die Statistik) siehst du neue Spiele, neue Vorlagen und gemeldete Inhalte. Spiel jedes Spiel kurz durch und lies „Alle Texte im Spiel“, bevor du es freigibst. Schau regelmässig
