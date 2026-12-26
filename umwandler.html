@@ -31,6 +31,7 @@ select,input[type=number]{background:var(--card2);border:1px solid var(--line);c
     <div class="kinds"><span>Bilder → PNG · JPG · WebP · ICO · PDF</span><span>PDF → Bilder · Text</span><span>Audio/Video → MP3 · WAV</span><span>Video → Standbild</span><span>Excel · CSV · ODS → XLSX · CSV · JSON · HTML</span><span>Word → Text · HTML · Markdown</span><span>Markdown · HTML · Text → HTML · PDF · Text</span><span>PowerPoint → Text</span></div></div>
   <div id="groups"></div>
   <div class="res" id="res" style="display:none"><h2><span>Ergebnis</span><button class="btn" id="zip">⬇ Alle als ZIP</button><button class="btn" id="clr">Leeren</button></h2><div id="outs"></div></div>
+  <div class="note">Für einzelne Aufgaben gibt es <a href="werkzeuge/index.html">kleine Werkzeuge</a>, zum Beispiel PDF zusammenfügen oder MP3 schneiden.</div>
   <div class="note"><b>So funktioniert’s:</b> Datei hineinziehen, Zielformat wählen, „Umwandeln“. Ergebnisse kannst du herunterladen oder mit <b>„In die Ablage“</b> direkt in eine WerkSuite-App übernehmen (dort 📥 öffnen und „Einfügen“). Für manche Formate wird beim ersten Mal ein Programmteil aus dem Internet geladen.</div>
 </main>
 <div id="busy"><div id="busyT">Wandle um …</div></div><div id="toast"></div>
@@ -144,7 +145,7 @@ const CONV={
  async pptx(f,o){const n=base(f.name),S=await pptxText(f);const t=o.to==='md'?S.map((p,i)=>`## ${T('Folie','Slide')} ${i+1}${p[0]?': '+p[0]:''}\n\n`+p.slice(1).map(x=>'- '+x).join('\n')).join('\n\n'):S.map((p,i)=>`— ${T('Folie','Slide')} ${i+1} —\n`+p.join('\n')).join('\n\n');out(n+(o.to==='md'?'.md':'.txt'),new Blob([t],{type:'text/plain;charset=utf-8'}),'text')}};
 render();
 </script>
-<script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
-<script src="wk-i18n-en.js?v=6"></script><script src="wk-i18n.js?v=2"></script>
-</body>
+<script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=2"></script>
+<script src="wk-i18n-en.js?v=7"></script><script src="wk-i18n.js?v=2"></script>
+<script>addEventListener("load",()=>{if(location.protocol==="file:")document.querySelectorAll('a[href^="werkzeuge/"],a[href^="anleitungen/"]').forEach(a=>a.href="https://openwars2011.github.io/werksuite/"+a.getAttribute("href"))});</script></body>
 </html>

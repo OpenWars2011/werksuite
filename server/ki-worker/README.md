@@ -74,11 +74,30 @@ und im Pro-Fenster. Am Server ist nichts zu ändern.
 Für Schulen einen weiteren Zahlungslink anlegen: CHF 99.– pro Jahr, wiederkehrend, gleiche Weiterleitung, ein eigenes Textfeld „Name der Schule“
 und unter Metadaten `typ` = `schule`. Seinen Link in `wk-pro.js` bei `stripeSchule:''` eintragen.
 
+Für das **Familien-Abo** (bis 5 Personen) beim Produkt einen Preis anlegen, zum Beispiel CHF 5.– pro Monat, wiederkehrend. Daraus einen
+Zahlungslink mit derselben Weiterleitung und den Metadaten `typ` = `familie` machen und in `wk-pro.js` bei `stripeFamilie:''` eintragen.
+Stimmt der Preis nicht mit `preisFamilie` überein, dort anpassen. Solange der Link leer ist, erscheint das Familien-Abo nirgends.
+Voraussetzung ist die Datenbank aus dem nächsten Abschnitt.
+
 **Kündigung:** Ist das Abo beendet, gibt der Server keine neue Lizenz mehr aus. Die letzte läuft am Ende der bezahlten Zeit ab.
 
-## Meldungen und Vorlagen prüfen
+## Datenbank (Spiele-Galerie und Familien-Abo)
 
-Auf `verwaltung.html` (gleicher Schlüssel wie die Statistik) siehst du neue Vorlagen und gemeldete Inhalte. Schau regelmässig
+Einmal anlegen und die ausgegebene ID in `wrangler.toml` bei `database_id` eintragen:
+
+```powershell
+npx wrangler d1 create werksuite
+```
+
+```powershell
+npx wrangler d1 execute werksuite --remote --file=schema.sql
+```
+
+Ohne Datenbank melden Galerie und Familien-Abo „noch nicht eingerichtet“, alles andere läuft weiter.
+
+## Meldungen, Vorlagen und Spiele prüfen
+
+Auf `verwaltung.html` (gleicher Schlüssel wie die Statistik) siehst du neue Spiele, neue Vorlagen und gemeldete Inhalte. Spiel jedes Spiel kurz durch und lies „Alle Texte im Spiel“, bevor du es freigibst. Schau regelmässig
 hinein, solange Links, Websites oder Formulare online sind, und lösche verbotene Inhalte rasch.
 
 ## Was der Server macht
@@ -92,6 +111,8 @@ hinein, solange Links, Websites oder Formulare online sind, und lösche verboten
 | `/formular` | Formulare und verschlüsselte Antworten, höchstens 500 pro Formular |
 | `/seite`, `/s/NAME` | veröffentlichte Websites, höchstens 3 MB, ohne Skript-Zugriff auf andere Seiten |
 | `/galerie`, `/melden`, `/verwaltung` | Vorlagen-Galerie, Meldungen, Prüfung |
+| `/spiele`, `/spielbild` | Spiele-Galerie: Einreichungen (höchstens 100 offen), Bewertungen, Zähler |
+| `/familie` | Familien-Abo: beitreten, verwalten, verlängern |
 | `/lizenz/stripe`, `/empfehlen` | Lizenz nach Zahlung, Einladungen |
 | `GET /statistik` | Auswertung, nur mit `STATISTIK_SCHLUESSEL` |
 

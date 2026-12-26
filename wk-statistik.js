@@ -8,7 +8,7 @@ try{
   const off=()=>localStorage.getItem('wk-statistik')==='aus'||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.globalPrivacyControl===true;
   window.WKStatistik={get aus(){return off()},set aus(v){v?localStorage.setItem('wk-statistik','aus'):localStorage.removeItem('wk-statistik')}};
   if(off())return;
-  const APP=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
+  const APP=/\/werkzeuge\//.test(location.pathname)?'mini'+(document.querySelector('#w[data-w]')?'-'+document.querySelector('#w[data-w]').dataset.w:''):(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
   const today=new Date().toISOString().slice(0,10);
   const st=JSON.parse(localStorage.getItem('wk-stat')||'null')||{};
   const send=(server,body)=>fetch(server+'/zaehlen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}).catch(()=>{});

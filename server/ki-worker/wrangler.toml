@@ -22,3 +22,9 @@ namespace_id = "2011"
 [ratelimits.simple]
 limit = 20
 period = 60
+
+# Datenbank für Spiele-Galerie und Familien-Abo
+[[d1_databases]]
+binding = "DB"
+database_name = "werksuite"
+database_id = "f627b0c3-5b5f-47f2-9e3b-928317216ec4"

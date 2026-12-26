@@ -96,7 +96,7 @@ async function applyBackup(B){if(B.format!=='werksuite-backup')throw new Error('
   for(const [k,v] of Object.entries(B.ls||{}))if(!LOCAL_ONLY(k))localStorage.setItem(k,v)}
 load();
 </script>
-<script src="wk-pro.js?v=10"></script><script src="wk-sync.js?v=2"></script><script src="wk-teilen.js?v=2"></script><script>$("#links").onclick=()=>WKTeilen.meine();$("#teil").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".pdf,image/*,video/*,audio/*";i.onchange=()=>i.files[0]&&WKTeilen.linkDlg(i.files[0]);i.click()}</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
-<script src="wk-i18n-en.js?v=6"></script><script src="wk-i18n.js?v=2"></script>
+<script src="wk-pro.js?v=11"></script><script src="wk-sync.js?v=2"></script><script src="wk-teilen.js?v=3"></script><script>$("#links").onclick=()=>WKTeilen.meine();$("#teil").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".pdf,image/*,video/*,audio/*";i.onchange=()=>i.files[0]&&WKTeilen.linkDlg(i.files[0]);i.click()}</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=2"></script>
+<script src="wk-i18n-en.js?v=7"></script><script src="wk-i18n.js?v=2"></script>
 </body>
 </html>

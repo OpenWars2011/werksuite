@@ -8,6 +8,7 @@
    Der API-Schlüssel liegt nur hier als Secret (ANTHROPIC_API_KEY). Einrichten: siehe README.md. */
 import Anthropic from "@anthropic-ai/sdk";
 import { extra, seiteZeigen } from "./extra.js";
+import { spielbild } from "./spiele.js";
 
 const PUBLIC_KEY = { kty: "EC", x: "R80J1ykASOTMU4eMFWWTSh8Skkx6ldfZtPU-yt1F7ck", y: "P8B6TMG_F-04ZRv5zKRkzH1jVoCdI2ZUisJS0_OvSvw", crv: "P-256" };
 const MAX_INPUT = 12000;          // Zeichen pro KI-Auftrag
@@ -15,7 +16,9 @@ const MAX_OUTPUT = 2000;          // Tokens pro Antwort
 const PER_MINUTE = 10;            // KI-Aufträge pro Minute und Lizenz
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
-const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
+const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
+
+const MINI = "pdf-merge split-pdf compress-pdf sign-pdf organize-pdf rotate-pdf page-numbers watermark-pdf pdf-to-jpg jpg-to-pdf pdf-to-text compress-image crop-image blur-image heic-to-jpg webp-to-jpg png-to-jpg qr-code cut-mp3 video-to-mp3 video-to-gif voice-recorder word-counter csv-to-excel".split(" ").map((x) => "mini-" + x).concat("mini");   // Mini-Werkzeuge (werkzeuge/)
 
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 let pk = null;
@@ -59,6 +62,7 @@ async function proOnly(key, origin, what) {
 export async function handle(request, env, client) {
   const u0 = new URL(request.url);
   if (u0.pathname.startsWith("/s/") && request.method === "GET") return seiteZeigen(request, env, u0.pathname.slice(3).replace(/\/+$/, "").toLowerCase());
+  if (u0.pathname.startsWith("/spielbild/") && request.method === "GET") return spielbild(env, u0.pathname.slice(11));
   const origin = request.headers.get("Origin");
   const allowed = (env.ALLOWED_ORIGINS || "https://openwars2011.github.io,null").split(",").map((s) => s.trim());
   const okOrigin = !origin || allowed.includes(origin);
@@ -68,7 +72,7 @@ export async function handle(request, env, client) {
   if (path === "/schreiben" && m === "POST") return schreiben(request, env, client, origin);
   if (path === "/sync" || path === "/sync/info") return sync(request, env, origin, path, m);
   if (path === "/zaehlen" && m === "POST") return zaehlen(request, env, origin);
-  if (path === "/status" && m === "GET") return json({ ki: !!env.ANTHROPIC_API_KEY, abo: !!(env.STRIPE_SCHLUESSEL && env.LIZENZ_PRIVAT), einladen: !!env.LIZENZ_PRIVAT }, 200, origin);
+  if (path === "/status" && m === "GET") return json({ ki: !!env.ANTHROPIC_API_KEY, abo: !!(env.STRIPE_SCHLUESSEL && env.LIZENZ_PRIVAT), einladen: !!env.LIZENZ_PRIVAT, spiele: !!env.DB }, 200, origin);
   if (path === "/statistik" && m === "GET") return statistik(request, env, origin, url);
   try {
     const r = await extra(request, env, origin, url, path, m, { json, cors, sha, licId, verifyLicense, proOnly });
@@ -175,7 +179,7 @@ async function zaehlen(request, env, origin) {
     if (b.desktop) s.desktop++;
   }
   for (const [a, n] of Object.entries(b.apps || {})) {
-    if (!APPS.includes(a)) continue;
+    if (!APPS.includes(a) && !MINI.includes(a)) continue;
     const v = Math.max(0, Math.min(200, Math.floor(Number(n) || 0)));
     if (v) s.apps[a] = (s.apps[a] || 0) + v;
   }
