@@ -4,14 +4,15 @@
 /* Übergabe zwischen Seiten derselben Adresse (z. B. scan.html → PDFWerk): eine Datei in der Browser-Datenbank, höchstens zwei Minuten gültig */
 const db=()=>new Promise((r,j)=>{const q=indexedDB.open('wk-uebergabe',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const tx=async(fn)=>{const d=await db();try{return await new Promise((r,j)=>{const t=d.transaction('d','readwrite'),q=fn(t.objectStore('d'));t.oncomplete=()=>r(q.result);t.onerror=()=>j(t.error)})}finally{d.close()}};
-window.WKOeffnen={uebergeben:f=>tx(s=>s.put({f,t:Date.now()},'x'))};
+const hole=async()=>{const d=await tx(s=>{const q=s.get('x');s.delete('x');return q});return d&&Date.now()-d.t<120000?d.f:null};
+window.WKOeffnen={hole,uebergeben:f=>tx(s=>s.put({f,t:Date.now()},'x'))};
 const wo=(/^#(oeffnen|uebergabe|erweiterung)\b/.exec(location.hash)||[])[1];if(!wo)return;history.replaceState(null,'',location.pathname);
 /* Datei aus der Browser-Erweiterung: ihr Inhaltsskript antwortet auf „bereit“ mit der Datei */
 const vonErw=()=>new Promise((r,j)=>{const h=e=>{if(e.source!==window||e.origin!==location.origin||e.data?.wk!=='datei')return;removeEventListener('message',h);clearInterval(i);r(e.data)},i=setInterval(()=>postMessage({wk:'bereit'},location.origin),400);addEventListener('message',h);setTimeout(()=>{clearInterval(i);j(Error('Zeit'))},12000)});
 const APP=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
 const load=()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src='eingang.js?t='+Date.now();s.onload=()=>res(window.__wkOpen);s.onerror=()=>rej(new Error('eingang.js fehlt'));document.head.append(s)});
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',pdf:'application/pdf',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',csv:'text/csv',txt:'text/plain',md:'text/markdown',json:'application/json'};
-async function go(){if(wo==='uebergabe'){const d=await tx(s=>{const q=s.get('x');s.delete('x');return q});if(d&&Date.now()-d.t<120000)oeffne(d.f);return}
+async function go(){if(wo==='uebergabe'){const f=await hole();if(f)oeffne(f);return}
   let d;try{d=await(wo==='erweiterung'?vonErw():load())}catch(e){return}if(!d||!d.b64)return;d.name=String(d.name||'Datei');if(Date.now()-d.t>120000)return; /* alte Datei nicht nochmals öffnen */
   const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=(d.name.split('.').pop()||'').toLowerCase(),f=new File([u],d.name,{type:MIME[ext]||''});return oeffne(f)}
 function oeffne(f){const ext=(f.name.split('.').pop()||'').toLowerCase();

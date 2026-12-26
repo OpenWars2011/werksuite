@@ -8,14 +8,20 @@
    /lizenz/stripe Lizenz nach Stripe-Zahlung automatisch ausstellen und verlängern
    /familie       Familien-Abo, siehe familie.js
    /scan          Handy als Scanner, siehe scan.js
-   /empfehlen     Weiterempfehlen: 14 Tage Pro für Eingeladene, 30 Tage Pro je 3 Eingeladene */
+   /tausch        Dateien zwischen Handy und Computer, siehe tausch.js
+   /gruppe        Gruppenarbeit, siehe gruppe.js
+   /empfehlen     Weiterempfehlen: 14 Tage Pro für Eingeladene, 30 Tage Pro für jede Person, die mitmacht (höchstens viermal) */
 import { familie } from "./familie.js";
 import { scan } from "./scan.js";
+import { tausch } from "./tausch.js";
+import { gruppe } from "./gruppe.js";
+import { VORSCHAU_APPS, bildOk } from "./vorschau.js";
 import { spiele, spieleListe, spieleAktion } from "./spiele.js";
 const DAY = 86400, MB = 1048576;
 const TEILEN_MAX = 10 * MB, SEITE_MAX = 3 * MB, FORM_MAX = 60000, ANTWORT_MAX = 40000, ANTWORTEN_MAX = 500, VORLAGE_MAX = 2 * MB;
 const QUOTA = { stueck: 60, bytes: 60 * MB };          // pro Lizenz, alles zusammen
 const TAGE = [1, 7, 30, 90, 365];
+const LOHN_JE = 1, LOHN_MAX = 4;                       // eine geworbene Person = 30 Tage Pro, höchstens viermal
 const GALERIE_APPS = ["TextWerk", "TabellenWerk", "FolienWerk", "LayoutWerk", "ProtoWerk", "CADWerk"];
 const GESPERRT = /^(api|admin|login|konto|account|bank|paypal|twint|post|swisspass|microsoft|apple|google|stripe|verwaltung|sync|teilen|seite|formular)$|(login|passwor|paypal|twint|kreditkarte|e-?banking)/;
 
@@ -61,7 +67,13 @@ export async function extra(request, env, origin, url, path, m, c) {
     const key = "teil:" + seg[1], r = await KV.getWithMetadata(key, { type: "arrayBuffer" });
     if (!r.value) return bad("Dieser Link ist abgelaufen oder wurde gelöscht.", 404);
     if (m === "GET") return new Response(r.value, { status: 200, headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store", "X-Stand": String(r.metadata.exp), ...c.cors(origin) } });
-    if (m === "DELETE") { if (!(await besitzt(r.metadata))) return bad("Keine Berechtigung.", 403); await KV.delete(key); await vergessen(r.metadata, seg[1]); return ok({ ok: true }); }
+    if (m === "PUT" && seg[2] === "vorschau") {        // Titel und Bild für die Link-Vorschau: freiwillig und unverschlüsselt
+      if (!(await besitzt(r.metadata))) return bad("Keine Berechtigung.", 403);
+      const b = await body(450000); if (!b || !clip(b.titel, 80) || !VORSCHAU_APPS.includes(b.app) || (b.bild && !bildOk(b.bild))) return bad("Ungültige Vorschau.");
+      await KV.put("vors:" + seg[1], JSON.stringify({ titel: clip(b.titel, 80), app: b.app, bild: b.bild || "" }), { expiration: Math.max(Math.floor(r.metadata.exp / 1000), Math.floor(Date.now() / 1000) + 61) });
+      return ok({ url: `${url.origin}/v/${seg[1]}` });
+    }
+    if (m === "DELETE") { if (!(await besitzt(r.metadata))) return bad("Keine Berechtigung.", 403); await KV.delete(key); await KV.delete("vors:" + seg[1]); await vergessen(r.metadata, seg[1]); return ok({ ok: true }); }
   }
 
   /* ---------- Formulare ---------- */
@@ -161,7 +173,7 @@ export async function extra(request, env, origin, url, path, m, c) {
       if (b.aktion === "loeschen" && /^[a-z0-9-]{3,40}$/.test(id)) {
         if (b.art === "galerie") { await KV.put("galerie", JSON.stringify((await G()).filter((x) => x.id !== id))); await KV.delete("vorl:" + id); return ok({ ok: true }); }
         const pre = { teilen: "teil:", seite: "seite:", formular: "form:" }[b.art]; if (!pre) return bad("Unbekannte Art.");
-        const r = await KV.getWithMetadata(pre + id, { type: "arrayBuffer" }); await KV.delete(pre + id); await vergessen(r.metadata, id);
+        const r = await KV.getWithMetadata(pre + id, { type: "arrayBuffer" }); await KV.delete(pre + id); if (b.art === "teilen") await KV.delete("vors:" + id); await vergessen(r.metadata, id);
         if (b.art === "formular") { const l = await KV.list({ prefix: `ant:${id}:`, limit: 600 }); await Promise.all(l.keys.map((k) => KV.delete(k.name))); }
         return ok({ ok: true });
       }
@@ -209,6 +221,8 @@ export async function extra(request, env, origin, url, path, m, c) {
 
   /* ---------- Familien-Abo ---------- */
   if (seg[0] === "scan") return scan(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, token });
+  if (seg[0] === "tausch") return tausch(env, { ok, bad, m, seg, body, zuViel, rid, okId });
+  if (seg[0] === "gruppe") return gruppe(request, env, { ok, bad, m, seg, body, zuViel, rid, okId, cors: c.cors(origin) });
   if (seg[0] === "familie") return familie(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit });
 
   /* ---------- Weiterempfehlen ---------- */
@@ -217,7 +231,7 @@ export async function extra(request, env, origin, url, path, m, c) {
     if (m === "POST" && seg[1] === "neu") { if (await zuViel("empfehlen")) return bad("Bitte kurz warten.", 429); const code = rid(7), tok = rid(24); await KV.put("emp:" + code, JSON.stringify({ n: 0, lohn: 0, tok: await sha("t|" + tok) }), { expirationTtl: 400 * DAY }); return ok({ code, token: tok }); }
     if (!okId(seg[1])) return bad("Unbekannter Code.", 404);
     const key = "emp:" + seg[1], E = JSON.parse((await KV.get(key)) || "null"); if (!E) return bad("Dieser Einladungslink ist nicht gültig.", 404);
-    const speichern = () => KV.put(key, JSON.stringify(E), { expirationTtl: 400 * DAY }), stand = () => ({ n: E.n, lohn: E.lohn, offen: Math.min(4, Math.floor(E.n / 3)) - E.lohn });
+    const speichern = () => KV.put(key, JSON.stringify(E), { expirationTtl: 400 * DAY }), stand = () => ({ n: E.n, lohn: E.lohn, offen: Math.max(0, Math.min(LOHN_MAX, Math.floor(E.n / LOHN_JE)) - E.lohn) });
     if (m === "GET") return (await besitzt(E)) ? ok(stand()) : bad("Keine Berechtigung.", 403);
     if (m === "POST" && seg[2] === "einloesen") { if (await zuViel("einloesen")) return bad("Bitte kurz warten.", 429); if (E.n >= 200) return bad("Dieser Einladungslink ist aufgebraucht.", 403); E.n++; await speichern(); return ok({ lizenz: await signieren({ e: "Einladung", x: inTagen(14), t: "test", n: rid(8) }), tage: 14 }); }
     if (m === "POST" && seg[2] === "lohn") { if (!(await besitzt(E))) return bad("Keine Berechtigung.", 403); if (stand().offen < 1) return bad("Noch keine Belohnung frei.", 403); E.lohn++; await speichern(); return ok({ lizenz: await signieren({ e: "Weiterempfehlen", x: inTagen(30), t: "bonus", n: rid(8) }), ...stand() }); }
@@ -228,8 +242,10 @@ export async function extra(request, env, origin, url, path, m, c) {
 /* Öffentliche Auslieferung veröffentlichter Seiten (ohne CORS-Prüfung, weil direkt im Browser geöffnet) */
 export async function seiteZeigen(request, env, slug) {
   const kopf = { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex" };
-  const html = /^[a-z0-9-]{3,40}$/.test(slug) ? await env.KV.get("seite:" + slug, { cacheTtl: 60 }) : null;
+  const s = /^[a-z0-9-]{3,40}$/.test(slug) ? await env.KV.getWithMetadata("seite:" + slug, { cacheTtl: 60 }) : {}, html = s.value, titel = s.metadata?.titel || slug;
+  const ogText = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   if (!html) return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nicht gefunden</title><body style="font:16px system-ui;text-align:center;padding:20vh 20px"><h1>Diese Seite gibt es nicht (mehr).</h1><p><a href="https://openwars2011.github.io/werksuite/">Zur WerkSuite</a></p>', { status: 404, headers: kopf });
   const fuss = `<div style="all:initial;position:fixed;right:8px;bottom:8px;z-index:2147483647;font:12px system-ui;background:#111c;color:#fff;padding:5px 10px;border-radius:14px">Von Nutzer:innen erstellt mit <a style="color:#fff" target="_blank" rel="noopener" href="https://openwars2011.github.io/werksuite/">WerkSuite</a> · <a style="color:#fff" target="_blank" rel="noopener" href="https://openwars2011.github.io/werksuite/ansehen.html#melden=seite:${slug}">Melden</a></div>`;
-  return new Response(html + fuss, { status: 200, headers: { ...kopf, "Content-Security-Policy": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'" } });
+  const vt = html.includes("og:title") ? "" : `<meta property="og:title" content="${ogText(titel)}"><meta property="og:site_name" content="WerkSuite"><meta property="og:image" content="https://openwars2011.github.io/werksuite/vorschau.jpg">`;
+  return new Response((/<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (k) => k + vt) : html) + fuss, { status: 200, headers: { ...kopf, "Content-Security-Policy": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'" } });
 }

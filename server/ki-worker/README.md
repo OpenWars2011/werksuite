@@ -95,7 +95,7 @@ npx wrangler d1 execute werksuite --remote --file=schema.sql
 
 Ohne Datenbank melden Galerie und Familien-Abo „noch nicht eingerichtet“, alles andere läuft weiter.
 
-### Handy als Scanner
+### Handy als Scanner, Dateien senden und Gruppenarbeit
 
 Nutzt dieselbe Datenbank. Nach dem Aktualisieren einmal `npx wrangler d1 execute werksuite --remote --file=schema.sql -y` ausführen, dann `npx wrangler deploy`. Die Seiten sind verschlüsselt und werden nach dem Abholen gelöscht. Ein Zeitplan (`crons` in `wrangler.toml`) räumt alle 15 Minuten Liegengebliebenes auf.
 
@@ -116,6 +116,9 @@ hinein, solange Links, Websites oder Formulare online sind, und lösche verboten
 | `/seite`, `/s/NAME` | veröffentlichte Websites, höchstens 3 MB, ohne Skript-Zugriff auf andere Seiten |
 | `/galerie`, `/melden`, `/verwaltung` | Vorlagen-Galerie, Meldungen, Prüfung |
 | `/spiele`, `/spielbild` | Spiele-Galerie: Einreichungen (höchstens 100 offen), Bewertungen, Zähler |
+| `/tausch` | Dateien zwischen zwei Geräten: verschlüsselte Pakete, nach dem Abholen gelöscht, höchstens 30 Minuten offen |
+| `/gruppe` | Gruppenarbeit: verschlüsselte Aufgabenliste und Dateien (8 MB pro Datei, 25 MB pro Gruppe), nach 120 Tagen ohne Änderung gelöscht |
+| `/v/ID` | Link-Vorschau mit Titel und Bild (unverschlüsselt, nur auf Wunsch) |
 | `/familie` | Familien-Abo: beitreten, verwalten, verlängern |
 | `/lizenz/stripe`, `/empfehlen` | Lizenz nach Zahlung, Einladungen |
 | `GET /statistik` | Auswertung, nur mit `STATISTIK_SCHLUESSEL` |

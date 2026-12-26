@@ -18,7 +18,7 @@ function tr0(s){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2];if(!core)retu
   const p=/^([^A-Za-zÄÖÜäöü0-9„"(]*)(.*?)(\s*\((?:Strg|Umschalt|Alt|F\d|Entf|Leertaste|Eingabe|[A-Z]\b)[^)]*\))?([…:]?)$/.exec(core);
   if(p&&(p[1]||p[3]||p[4])){const base=p[2].trim(),t=D[base]||D[base+p[4]]&&D[base+p[4]].replace(/[…:]$/,'');if(t)return m[1]+p[1]+t+(p[3]?kb(p[3]):'')+(D[base+p[4]]?(p[4]&&!/[…:]$/.test(t)?p[4]:''):p[4])+m[3]}
   return s}
-const SKIP='script,style,textarea,input,select,canvas,svg,[contenteditable=""],[contenteditable="true"],.ws-noi18n,#page,#doc,.page,#stage,#thumbs,#pages,#gridWrap,#canvas,#viewer,#list,#view:not(.ws-ui),#wkSout,#wkSin,.cell-edit,#layerList .nm,#bin .nm';
+const SKIP='script,style,textarea,input,select,canvas,svg,[contenteditable=""],[contenteditable="true"],.ws-noi18n,#page,#doc,.page,#stage,#thumbs,#pages,#gridWrap,#canvas,#viewer>:not(#welcome):not(#dropHint),#list,#view:not(.ws-ui),#wkSout,#wkSin,.cell-edit,#layerList .nm,#bin .nm';
 const ATTR=['title','placeholder','aria-label'];
 function node(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;return}
   if(n.nodeType!==1||n.matches?.('script,style'))return;if(n.closest(SKIP)&&!n.matches('input,select,textarea'))return;

@@ -1,5 +1,5 @@
 /* WerkSuite – Vorlagen-Galerie: Katalog aller Vorlagen (für vorlagen.html) und Anwenden in der App über ?vorlage=Name.
-   Vor dem Anwenden wird der aktuelle Stand als Version gesichert (Datei › Versionsverlauf). */
+   Vor dem Anwenden wird der aktuelle Stand als Version gesichert (Datei › Zeitstrahl). */
 (()=>{
 const svgV=(w,h,body)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 const VK={
@@ -55,7 +55,7 @@ const B={
     ...[0,1,2].map(i=>mk('rect',{parent:a.id,x:80+i*440,y:680,w:400,h:240,fill:'#f8fafc',radius:16,shadow:true})),...['Schnell','Sicher','Einfach'].map((t,i)=>mk('text',{parent:a.id,x:112+i*440,y:712,w:340,h:30,text:t,size:24,weight:700,color:'#0f172a'})))}
   fileName=n;selIds.clear();render();setTimeout(()=>zoomTo(),50)}};
 async function apply(n){const b=B[APP];if(!b)return;const KEYS={VektorWerk:['vektorwerk','d','auto']};try{if(window.WerkVersionen){if(KEYS[APP]){if(typeof snapshot==='function')await WerkVersionen.addVersion(...KEYS[APP],snapshot(),'Vor Vorlage „'+n+'“')}else if(typeof kvGet==='function'&&typeof KEY!=='undefined'){const c=await kvGet(KEY);if(c)await WerkVersionen.addVersion('werksuite-apps','kv',KEY,c,'Vor Vorlage „'+n+'“')}}}catch(e){}
-  try{if(b(n)===false)return;const t=document.createElement('div');t.textContent='🧩 Vorlage „'+n+'“ geöffnet – der vorherige Stand ist im Versionsverlauf';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#7c5cff;color:#fff;padding:9px 16px;border-radius:8px;z-index:9600;font:13px system-ui';document.body.append(t);setTimeout(()=>t.remove(),4000)}catch(e){console.error('Vorlage',e);alert('Vorlage konnte nicht geöffnet werden: '+e.message)}}
+  try{if(b(n)===false)return;const t=document.createElement('div');t.textContent='🧩 Vorlage „'+n+'“ geöffnet – der vorherige Stand ist im Zeitstrahl';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#7c5cff;color:#fff;padding:9px 16px;border-radius:8px;z-index:9600;font:13px system-ui';document.body.append(t);setTimeout(()=>t.remove(),4000)}catch(e){console.error('Vorlage',e);alert('Vorlage konnte nicht geöffnet werden: '+e.message)}}
 const q=new URLSearchParams(location.search).get('vorlage');
 if(q&&B[APP]){history.replaceState(null,'',location.pathname);addEventListener('load',()=>setTimeout(()=>apply(q),1500))}
 window.WerkVorlagen={CAT,apply,has:a=>!!B[a]};

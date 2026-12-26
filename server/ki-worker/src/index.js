@@ -10,6 +10,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { extra, seiteZeigen } from "./extra.js";
 import { spielbild } from "./spiele.js";
 import { aufraeumen } from "./scan.js";
+import { tauschAufraeumen } from "./tausch.js";
+import { gruppenAufraeumen } from "./gruppe.js";
+import { vorschauSeite } from "./vorschau.js";
 
 const PUBLIC_KEY = { kty: "EC", x: "R80J1ykASOTMU4eMFWWTSh8Skkx6ldfZtPU-yt1F7ck", y: "P8B6TMG_F-04ZRv5zKRkzH1jVoCdI2ZUisJS0_OvSvw", crv: "P-256" };
 const MAX_INPUT = 12000;          // Zeichen pro KI-Auftrag
@@ -17,7 +20,7 @@ const MAX_OUTPUT = 2000;          // Tokens pro Antwort
 const PER_MINUTE = 10;            // KI-Aufträge pro Minute und Lizenz
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
-const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "scan", "schnell", "erweiterung", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
+const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "scan", "schnell", "erweiterung", "senden", "gruppe", "meine", "schrift", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
 
 const MINI = "tool-chain pdf-merge split-pdf compress-pdf sign-pdf organize-pdf rotate-pdf page-numbers watermark-pdf pdf-to-jpg jpg-to-pdf pdf-to-text compress-image crop-image blur-image heic-to-jpg webp-to-jpg png-to-jpg qr-code cut-mp3 video-to-mp3 video-to-gif voice-recorder word-counter csv-to-excel".split(" ").map((x) => "mini-" + x).concat("mini");   // Mini-Werkzeuge (werkzeuge/)
 
@@ -63,6 +66,7 @@ async function proOnly(key, origin, what) {
 export async function handle(request, env, client) {
   const u0 = new URL(request.url);
   if (u0.pathname.startsWith("/s/") && request.method === "GET") return seiteZeigen(request, env, u0.pathname.slice(3).replace(/\/+$/, "").toLowerCase());
+  if (u0.pathname.startsWith("/v/") && request.method === "GET") return vorschauSeite(env, u0);
   if (u0.pathname.startsWith("/spielbild/") && request.method === "GET") return spielbild(env, u0.pathname.slice(11));
   const origin = request.headers.get("Origin");
   const allowed = (env.ALLOWED_ORIGINS || "https://openwars2011.github.io,null").split(",").map((s) => s.trim());
@@ -203,5 +207,5 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     return handle(request, env, client);
   },
-  async scheduled(_, env) { if (env.DB) await aufraeumen(env.DB); },   // liegen gebliebene Scans löschen
+  async scheduled(_, env) { if (env.DB) { await aufraeumen(env.DB); await tauschAufraeumen(env.DB); await gruppenAufraeumen(env); } },   // Liegengebliebenes löschen
 };
