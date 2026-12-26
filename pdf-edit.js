@@ -79,7 +79,7 @@ $('#pages').addEventListener('dblclick',e=>{if(tool!=='select'||!selObj)return;c
 function textEditDialog(i,o,isNew){const old={...o};
   dialog(isNew?'Text hinzufügen':'Text bearbeiten',`<textarea id="tx" rows="4" style="width:100%">${esc(o.text)}</textarea>
    <div class="f">Schrift<select id="tf"><option>Helvetica</option><option>Times</option><option>Courier</option></select></div><div class="f">Größe (pt)<input type="number" id="ts" value="${o.size}" min="4" max="300" step="0.5"></div>
-   <div class="f">Farbe<input type="color" id="tc" value="${o.color}"></div><div class="f"><span><input type="checkbox" id="tb" ${o.bold?'checked':''}> Fett &nbsp; <input type="checkbox" id="ti" ${o.italic?'checked':''}> Kursiv</span></div>`,{
+   <div class="f">Farbe<input type="color" id="tc" value="${o.color}"></div><div class="f"><span><label style="display:inline-flex;gap:5px;align-items:center;margin-right:14px"><input type="checkbox" id="tb" ${o.bold?'checked':''}> Fett</label><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="ti" ${o.italic?'checked':''}> Kursiv</label></span></div>`,{
    onInput:()=>{Object.assign(o,{text:$('#tx').value,font:$('#tf').value,size:+$('#ts').value||12,color:$('#tc').value,bold:$('#tb').checked,italic:$('#ti').checked});drawObjs(i)},
    onOk:()=>{if(!o.text.trim()){objs[i].splice(objs[i].indexOf(o),1);drawObjs(i)}if(isNew){def.size=o.size;def.text=o.color;def.font=o.font;def.bold=o.bold}},
    onCancel:()=>{if(isNew){objs[i].splice(objs[i].indexOf(o),1);hist.pop()}else Object.assign(o,old);drawObjs(i)}});$('#tf').value=o.font;setTimeout(()=>$('#tx').focus(),0)}

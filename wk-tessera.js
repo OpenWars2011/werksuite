@@ -65,7 +65,8 @@
       b.title = 'Angemeldet mit Tessera ID. Klicken zum Abmelden.';
       b.onclick = () => { set(KEY, null); draw(); say('Von Tessera ID abgemeldet.'); };
     } else {
-      b.innerHTML = mark + 'Mit Tessera ID anmelden';
+      b.innerHTML = mark + 'Anmelden';
+      b.title = 'Mit Tessera ID anmelden';
       b.title = 'Ein Konto für Aktienkompass, WerkSuite und den IPTV Player. Freiwillig: WerkSuite funktioniert auch ohne Konto.';
       b.onclick = () => start().catch(() => say('Die Anmeldung konnte nicht gestartet werden.'));
     }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WerkSuite</title>
-<meta name="description" content="WerkSuite – 18 Kreativ- und Büro-Programme im Browser. Grundfunktionen kostenlos, ohne Konto, ohne Cloud. Pro ab CHF 2.– pro Monat.">
+<meta name="description" content="WerkSuite – 21 Kreativ- und Büro-Programme im Browser. Grundfunktionen kostenlos, ohne Konto, ohne Cloud. Pro ab CHF 2.– pro Monat.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f0d10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff7a1a'/%3E%3Cpath d='M18 20h28v24H18z' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='38' cy='28' r='4' fill='white'/%3E%3C/svg%3E">
@@ -20,7 +20,7 @@ a{color:inherit;text-decoration:none}
 .glow i:nth-child(2){width:600px;height:600px;left:30%;top:120px;background:radial-gradient(#b4223f,transparent 70%);opacity:.35}
 .glow i:nth-child(3){width:520px;height:520px;right:-60px;top:80px;background:radial-gradient(#c9a227,transparent 70%);opacity:.3}
 :root[data-theme="light"] .glow i{opacity:.25}
-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:12px max(16px,calc((100% - 1200px)/2));background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:12px max(16px,calc((100% - 1340px)/2));background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 .logo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--o1),#ff4d4d);box-shadow:0 4px 16px #ff7a1a55}
 .logo svg{width:18px;height:18px}
@@ -79,9 +79,11 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
 details[open] summary::after{content:'–'}details p{color:var(--muted);margin:10px 0 0}
 footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;color:var(--muted);font-size:14px}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;z-index:50;display:none}
+nav .navr{display:flex;align-items:center;gap:8px}nav .navr button,nav .navr a,.links a{white-space:nowrap}@media (max-width:1400px){#installTop{display:none}.links{gap:18px}}@media (max-width:1100px){.links{display:none}nav{justify-content:space-between}}
 @media (max-width:900px){.apps,.feat,.dl,.plans{grid-template-columns:1fr!important}.links{display:none}nav{justify-content:space-between}}
 @media (max-width:560px){#installTop{display:none}nav .navr{min-width:0;font-size:13px}.badge{border-radius:18px;text-align:left}}
 @media (min-width:901px) and (max-width:1100px){.feat{grid-template-columns:repeat(2,1fr)}}
+#prW{display:flex;gap:4px;background:var(--bg,#0003);border:1px solid var(--line,#8884);border-radius:11px;padding:4px;margin:2px 0 12px}#prW[hidden]{display:none}#prW button{flex:1;border:0;background:none;color:inherit;border-radius:8px;padding:8px;cursor:pointer;font:600 13.5px inherit;font-family:inherit}#prW button.on{background:#7c5cff;color:#fff}#prW b{font-size:11px;opacity:.85;display:block}
 </style>
 </head>
 <body>
@@ -93,9 +95,9 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
 <div class="glow"><i></i><i></i><i></i></div>
 <main>
   <div class="hero">
-    <span class="badge"><b>● v2.3</b> Neu: Dokumente als Link teilen, FormularWerk, AufnahmeWerk, eigene Website veröffentlichen, Vorlagen von Nutzer:innen, Scanner und Handy-Version.</span>
+    <span class="badge"><b>● v2.4</b> Neu: KartenWerk, CodeWerk und SpielWerk, „In Worten“ bearbeiten, Tour für den Einstieg und Anleitungen mit Bildern.</span>
     <div class="kicker">WERKSUITE</div>
-    <h1>18 Kreativ- und Büro-Programme.<br><span>Gratis im Browser.</span></h1>
+    <h1>21 Kreativ- und Büro-Programme.<br><span>Gratis im Browser.</span></h1>
     <p class="lead">Bild, Foto, Vektor, PDF, Video, Animation, Text, Tabellen, Folien, Audio, Layout, UI-Design, CAD und 3D-Texturen – mit den Menüs und Tastenkürzeln, die deine Hände schon kennen. Grundfunktionen gratis. Kein Konto. Keine Cloud: Deine Dateien bleiben auf deinem Gerät.</p>
     <div class="ctas">
       <div class="cta"><a class="btn pri" href="#apps"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Online nutzen<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><span class="sub">Keine Installation · läuft im Browser</span></div>
@@ -107,7 +109,7 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
   </div>
 
   <section id="apps">
-    <h2>18 Programme. Ein Werkzeugkasten.</h2>
+    <h2>21 Programme. Ein Werkzeugkasten.</h2>
     <p class="sec-lead">Jedes Programm öffnet sich sofort in einem neuen Tab. Hochgeladen wird nur, was du selbst teilst.</p>
     <div class="apps">
       <div class="app" style="--c:#ff7a1a;--c2:#ff4d4d">
@@ -218,6 +220,24 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
         <ul><li>Bildschirm mit eingeblendetem Kamerabild</li><li>Mikrofon und Computerton gemischt</li><li>Pause, Countdown, Notizen zum Ablesen</li><li>Bis 4K, bleibt auf deinem Gerät</li><li>Mit einem Klick in VideoWerk schneiden</li></ul>
         <div class="acts"><a class="btn go" href="AufnahmeWerk.html" target="_blank">Online öffnen →</a><a class="btn dark" href="downloads/AufnahmeWerk-Installer.exe" download>⬇ Windows-Installer (.exe)</a><a class="btn dark" href="downloads/AufnahmeWerk.zip" download style="opacity:.8">ZIP</a><span class="meta">MP4 · WebM · M4A</span></div>
       </div>
+      <div class="app" style="--c:#06b6d4;--c2:#6366f1">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5.5" r="2"/><circle cx="19.5" cy="5.5" r="2"/><circle cx="19.5" cy="18.5" r="2"/><circle cx="4.5" cy="18.5" r="2"/><path d="M6.2 6.8l3.6 3.2M17.8 6.8l-3.6 3.2M17.8 17.2l-3.6-3.2M6.2 17.2l3.6-3.2"/></svg></div>
+        <h3>KartenWerk</h3><p class="tag">Mindmaps, Diagramme und Zeitstrahlen</p>
+        <ul><li>Mindmaps, die sich von selbst ordnen</li><li>Ablauf-, Klassen- und Datenbank-Diagramme</li><li>Zeitstrahlen aus einer Liste mit Daten</li><li>Aus Notizen wird mit einem Klick eine Karte</li><li>Seite für Seite präsentieren</li></ul>
+        <div class="acts"><a class="btn go" href="KartenWerk.html" target="_blank">Online öffnen →</a><a class="btn dark" href="downloads/KartenWerk-Installer.exe" download>⬇ Windows-Installer (.exe)</a><a class="btn dark" href="downloads/KartenWerk.zip" download style="opacity:.8">ZIP</a><span class="meta">PNG · SVG · PDF</span></div>
+      </div>
+      <div class="app" style="--c:#22c55e;--c2:#0ea5e9">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div>
+        <h3>CodeWerk</h3><p class="tag">Websites und Python programmieren</p>
+        <ul><li>HTML, CSS und JavaScript mit Live-Vorschau</li><li>Echtes Python mit Turtle und Diagrammen</li><li>Fehler verständlich erklärt</li><li>Lektionen zum Mitmachen</li><li>Vorlagen für Quiz, Snake und mehr</li></ul>
+        <div class="acts"><a class="btn go" href="CodeWerk.html" target="_blank">Online öffnen →</a><a class="btn dark" href="downloads/CodeWerk-Installer.exe" download>⬇ Windows-Installer (.exe)</a><a class="btn dark" href="downloads/CodeWerk.zip" download style="opacity:.8">ZIP</a><span class="meta">HTML · PY · ZIP</span></div>
+      </div>
+      <div class="app" style="--c:#f43f5e;--c2:#f59e0b">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="13.8" r=".8"/><circle cx="17.8" cy="11.3" r=".8"/></svg></div>
+        <h3>SpielWerk</h3><p class="tag">Eigene Spiele bauen, ohne Programmieren</p>
+        <ul><li>8 Vorlagen, vom Jump and Run bis Pong</li><li>Levels mit Kacheln und Figuren malen</li><li>Regeln: WENN etwas passiert, DANN …</li><li>Eigene Pixelbilder mit Animation</li><li>Fertiges Spiel als eine Datei speichern</li></ul>
+        <div class="acts"><a class="btn go" href="SpielWerk.html" target="_blank">Online öffnen →</a><a class="btn dark" href="downloads/SpielWerk-Installer.exe" download>⬇ Windows-Installer (.exe)</a><a class="btn dark" href="downloads/SpielWerk.zip" download style="opacity:.8">ZIP</a><span class="meta">HTML · PNG</span></div>
+      </div>
     </div>
     <div class="app" style="--c:#22c55e;--c2:#0ea5e9;margin-top:22px;flex-direction:row;flex-wrap:wrap;gap:22px;align-items:center">
       <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
@@ -232,6 +252,8 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
     <div class="feat">
       <div class="f"><div class="e">🔒</div><h4>Privat</h4><p>Alles läuft lokal. Keine Konten, kein Tracking, keine fremde Werbung. Hochgeladen wird nur, was du selbst teilst.</p></div>
       <div class="f"><div class="e">⌨️</div><h4>Vertraute Bedienung</h4><p>Menüs und Tastenkürzel wie in den bekannten Profi-Programmen.</p></div>
+      <div class="f"><div class="e">🪄</div><h4>In Worten bearbeiten</h4><p>Schreib, was du willst: „Mach den Himmel dramatischer“ oder „Schneide die Pausen raus“.</p></div>
+      <div class="f"><div class="e">👋</div><h4>Tour für den Einstieg</h4><p>Jedes Programm zeigt dir beim ersten Öffnen die wichtigsten Knöpfe.</p></div>
       <div class="f"><div class="e">⚡</div><h4>Sofort startklar</h4><p>Ein Klick und los – oder als App installieren und offline nutzen.</p></div>
       <div class="f"><div class="e">💸</div><h4>Gratis – Pro für CHF 2.–</h4><p>Alle Grundfunktionen kostenlos. Profi-Extras mit WerkSuite Pro, jederzeit kündbar.</p></div>
       <div class="f"><div class="e">🔍</div><h4>Befehlssuche</h4><p>In jeder App: Strg+Umschalt+Leertaste – Befehl eintippen statt in Menüs suchen.</p></div>
@@ -241,6 +263,7 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
       <div class="f"><div class="e">▶</div><h4>Aktionen</h4><p>Befehlsfolgen aufzeichnen und mit einem Klick wiederholen – in jeder App, PixelWerk auch als Stapelverarbeitung.</p></div>
       <div class="f"><div class="e">👆</div><h4>Handy und Tablet</h4><p>Alle Programme passen sich kleinen Bildschirmen an: Werkzeuge unten, Zoom mit zwei Fingern.</p></div>
     </div>
+    <p class="sec-lead" style="margin:26px auto 0;text-align:center">Du möchtest etwas Bestimmtes erledigen? <a href="anleitungen/index.html" style="color:inherit;font-weight:600">Zu den Anleitungen</a></p>
   </section>
 
   <section id="preise">
@@ -248,9 +271,9 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
     <p class="sec-lead">Alles Wichtige ist gratis. Pro ist für alle, die mehr wollen – und unterstützt die Weiterentwicklung.</p>
     <div class="plans" style="display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:860px;margin:0 auto">
       <div class="app" style="--c:#64748b;--c2:#94a3b8"><h3>Gratis</h3><div style="font-size:34px;font-weight:800;margin:6px 0">CHF 0.–</div><p class="tag">für immer</p>
-        <ul><li>Alle 18 Programme</li><li>Alle Grundwerkzeuge, Menüs und Tastenkürzel</li><li>Export (PNG, PDF, DOCX, XLSX, PPTX, MP4 …)</li><li>Befehlssuche, Hell-/Dunkelmodus</li><li>Offline nutzbar, ohne Konto</li><li>Mit dezenten Hinweisen (eigene Werbung, kein Tracking)</li></ul>
+        <ul><li>Alle 21 Programme</li><li>Alle Grundwerkzeuge, Menüs und Tastenkürzel</li><li>Export (PNG, PDF, DOCX, XLSX, PPTX, MP4 …)</li><li>Befehlssuche, Hell-/Dunkelmodus</li><li>Offline nutzbar, ohne Konto</li><li>Mit dezenten Hinweisen (eigene Werbung, kein Tracking)</li></ul>
         <div class="acts"><a class="btn dark" href="#apps">Jetzt loslegen</a></div></div>
-      <div class="app" style="--c:#7c5cff;--c2:#ec4899;outline:2px solid #7c5cff"><h3>★ Pro</h3><div style="font-size:34px;font-weight:800;margin:6px 0">CHF 2.–<span style="font-size:15px;font-weight:500;color:var(--muted)"> / Monat</span></div><p class="tag">jederzeit kündbar</p>
+      <div class="app" style="--c:#7c5cff;--c2:#ec4899;outline:2px solid #7c5cff"><h3>★ Pro</h3><div style="font-size:34px;font-weight:800;margin:6px 0"><span id="prP">CHF 2.–</span><span style="font-size:15px;font-weight:500;color:var(--muted)" id="prZ"> / Monat</span></div><p class="tag" id="prT">jederzeit kündbar</p><div id="prW" hidden role="group" aria-label="Zahlungsweise"><button class="on" data-z="m">Monatlich</button><button data-z="j">Jährlich <b>2 Monate gratis</b></button></div>
         <ul><li>Alles aus Gratis – <b>ohne Werbung</b></li><li>KI-Schreiben, KI-Untertitel, Hintergrund entfernen</li><li>Aktionen &amp; Stapelverarbeitung</li><li>WerkSuite-Ablage zwischen allen Apps</li><li>Hintergrund entfernen, Bildnachzeichner, Rauschminderung</li><li>Lokale Masken, Videobereiche, Referentenansicht</li><li>Website-Export, Vorlagen, Datenüberprüfung</li><li>Links teilen, Formulare und Websites veröffentlichen</li></ul>
         <div class="acts"><button class="btn go" onclick="WKPRO.open()">Pro holen →</button><button class="btn dark" onclick="WKPRO.open()">Lizenzschlüssel eingeben</button><span class="meta">Zahlung über Stripe · <a href="rechtliches.html" style="color:inherit">AGB &amp; Datenschutz</a></span></div></div>
     </div>
@@ -276,6 +299,9 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
         <div class="dlrow"><div><b>KlangWerk</b><small id="szKlangWerk">Audiobearbeitung</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/KlangWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/KlangWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
         <div class="dlrow"><div><b>FormularWerk</b><small id="szFormularWerk">Umfragen</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/FormularWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/FormularWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
         <div class="dlrow"><div><b>AufnahmeWerk</b><small id="szAufnahmeWerk">Aufnahmen</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/AufnahmeWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/AufnahmeWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
+        <div class="dlrow"><div><b>KartenWerk</b><small id="szKartenWerk">Mindmaps und Diagramme</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/KartenWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/KartenWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
+        <div class="dlrow"><div><b>CodeWerk</b><small id="szCodeWerk">Programmieren</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/CodeWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/CodeWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
+        <div class="dlrow"><div><b>SpielWerk</b><small id="szSpielWerk">Spiele bauen</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/SpielWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/SpielWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
         <div class="dlrow"><div><b>LayoutWerk</b><small id="szLayoutWerk">Seitenlayout und Satz</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/LayoutWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/LayoutWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
         <div class="dlrow"><div><b>ProtoWerk</b><small id="szProtoWerk">UI-Design und Prototypen</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/ProtoWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/ProtoWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
         <div class="dlrow"><div><b>TrickWerk</b><small id="szTrickWerk">2D-Animation</small></div><span style="display:flex;gap:6px"><a class="btn pri" href="downloads/TrickWerk-Installer.exe" download style="padding:9px 14px;font-size:14px">EXE</a><a class="btn dark" href="downloads/TrickWerk.zip" download style="padding:9px 16px;font-size:14px">ZIP</a></span></div>
@@ -288,14 +314,14 @@ footer{border-top:1px solid var(--line);padding:30px 16px;text-align:center;colo
 
   <section id="faq">
     <h2>Häufige Fragen</h2>
-    <details><summary>Ist WerkSuite kostenlos?</summary><p>Ja, alle 18 Programme mit ihren Grundfunktionen sind gratis – ohne Konto. Wer Profi-Extras wie Aktionen, Stapelverarbeitung oder Hintergrund entfernen möchte, kann WerkSuite Pro für CHF 2.– pro Monat abonnieren.</p></details>
+    <details><summary>Ist WerkSuite kostenlos?</summary><p>Ja, alle 21 Programme mit ihren Grundfunktionen sind gratis – ohne Konto. Wer Profi-Extras wie Aktionen, Stapelverarbeitung oder Hintergrund entfernen möchte, kann WerkSuite Pro für CHF 2.– pro Monat abonnieren.</p></details>
     <details><summary>Werden meine Dateien hochgeladen?</summary><p>Nein. Bilder, PDFs und Videos werden nur in deinem Browser verarbeitet. PixelWerk und VideoWerk speichern automatisch lokal im Browser, damit nichts verloren geht.</p></details>
     <details><summary>Welcher Browser wird empfohlen?</summary><p>Google Chrome oder Microsoft Edge (aktuelle Version). Firefox und Safari funktionieren größtenteils, einzelne Funktionen wie Ordner durchsuchen oder MP4-Export können dort fehlen.</p></details>
     <details><summary>Kann ich Photoshop-, Illustrator-, InDesign- oder PowerPoint-Dateien öffnen?</summary><p>Ja: <b>PSD</b> mit Ebenen, Masken und Füllmethoden in PixelWerk (auch Speichern als PSD), <b>AI</b> (PDF-kompatibel gespeichert) und Vektor-PDFs in VektorWerk, <b>IDML</b> (InDesign › Exportieren › IDML) in LayoutWerk und <b>PPTX</b> in FolienWerk. Dazu wie bisher DOCX, XLSX, Bilder, PDFs und Videos. Premiere-Projekte (PRPROJ) und INDD-Originaldateien werden nicht unterstützt.</p></details><details><summary>Kann ich mit anderen zusammen an einem Dokument arbeiten?</summary><p>Ja, live und ohne Konto: In TextWerk, TabellenWerk, FolienWerk, LayoutWerk, ProtoWerk und CADWerk unter Datei › Zusammenarbeiten eine Sitzung starten und den Link teilen. Die Daten gehen verschlüsselt direkt von Browser zu Browser.</p></details>
     <details><summary>Gibt es KI-Funktionen?</summary><p>Ja – und sie laufen direkt in deinem Browser, ohne dass Bilder, Ton oder Texte hochgeladen werden: <b>KI-Schreiben</b> (umformulieren, korrigieren, kürzen, übersetzen, weiterschreiben, Präsentation aus einem Thema) in TextWerk, FolienWerk, LayoutWerk, ProtoWerk, TabellenWerk und VideoWerk, <b>Hintergrund entfernen</b> in PixelWerk und <b>automatische Untertitel</b> in VideoWerk. Die Modelle werden beim ersten Mal einmalig geladen (je nach Funktion 7 MB bis 1,2 GB). Hat dein Browser eine eingebaute KI, nutzt KI-Schreiben diese. Generatives Füllen von Bildern gibt es nicht.</p></details>
   </section>
 </main>
-<footer><p style="margin:0 0 10px"><a href="einladen.html" style="color:inherit">🎁 Freunde einladen</a></p><a href="rechtliches.html" style="color:inherit">Impressum · AGB · Datenschutz</a> — WerkSuite · PixelWerk · PDFWerk · VideoWerk · FotoWerk · VektorWerk · MotionWerk · TextWerk · TabellenWerk · FolienWerk · KlangWerk · LayoutWerk · ProtoWerk · TrickWerk · CADWerk · MaterialWerk · TexturWerk — läuft lokal in deinem Browser</footer>
+<footer><p style="margin:0 0 10px"><a href="einladen.html" style="color:inherit">🎁 Freunde einladen</a> &nbsp; <a href="anleitungen/index.html" style="color:inherit">📖 Anleitungen mit Bildern</a></p><a href="rechtliches.html" style="color:inherit">Impressum · AGB · Datenschutz</a> — WerkSuite · PixelWerk · PDFWerk · VideoWerk · FotoWerk · VektorWerk · MotionWerk · TextWerk · TabellenWerk · FolienWerk · KlangWerk · LayoutWerk · ProtoWerk · TrickWerk · CADWerk · MaterialWerk · TexturWerk · FormularWerk · AufnahmeWerk · KartenWerk · CodeWerk · SpielWerk — läuft lokal in deinem Browser</footer>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',4000)}
@@ -313,7 +339,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 [['szP','PixelWerk'],['szD','PDFWerk'],['szV','VideoWerk'],['szF','FotoWerk'],['szK','VektorWerk'],['szM','MotionWerk'],['szTextWerk','TextWerk'],['szTabellenWerk','TabellenWerk'],['szFolienWerk','FolienWerk'],['szKlangWerk','KlangWerk'],['szLayoutWerk','LayoutWerk'],['szProtoWerk','ProtoWerk'],['szTrickWerk','TrickWerk'],['szCADWerk','CADWerk'],['szMaterialWerk','MaterialWerk'],['szTexturWerk','TexturWerk'],['szA','WerkSuite']].forEach(([id,n])=>fetch('downloads/'+n+'.zip',{method:'HEAD'}).then(r=>{const l=+r.headers.get('content-length');if(l)$('#'+id).textContent+=' · '+kb(l)}).catch(()=>{}));
 </script>
-<script src="wk-pro.js?v=8"></script><script src="wk-tessera.js?v=2"></script><script src="wk-i18n-en.js?v=5"></script><script src="wk-i18n.js?v=1"></script><script src="wk-version.js"></script><script src="wk-update.js?v=1"></script><script src="wk-oeffnen.js?v=4"></script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
-<script src="wk-plus.js?v=10"></script>
+<script src="wk-pro.js?v=10"></script><script>if(window.WKPRO&&WKPRO.config.stripeJahr){const w=$("#prW");w.hidden=false;w.onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=b.dataset.z==="j";w.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("#prP").textContent=j?WKPRO.config.preisJahr:WKPRO.config.preisMonat;$("#prZ").textContent=j?" / Jahr":" / Monat";$("#prT").textContent=j?"statt CHF 24.–, auf Ende des Jahres kündbar":"jederzeit kündbar"}}</script><script src="wk-tessera.js?v=4"></script><script src="wk-i18n-en.js?v=6"></script><script src="wk-i18n.js?v=2"></script><script src="wk-version.js"></script><script src="wk-update.js?v=1"></script><script src="wk-oeffnen.js?v=4"></script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-plus.js?v=11"></script>
 </body>
 </html>

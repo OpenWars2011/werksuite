@@ -15,7 +15,7 @@ const MAX_OUTPUT = 2000;          // Tokens pro Antwort
 const PER_MINUTE = 10;            // KI-Aufträge pro Minute und Lizenz
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
-const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
+const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
 
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 let pk = null;

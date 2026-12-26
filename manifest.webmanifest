@@ -1,7 +1,7 @@
 {
-  "name": "WerkSuite – 18 Kreativ- und Büroprogramme",
+  "name": "WerkSuite – 21 Kreativ- und Büroprogramme",
   "short_name": "WerkSuite",
-  "description": "Bild, PDF, Video, Text, Tabellen, Folien, Formulare und mehr – lokal im Browser, ohne Konto.",
+  "description": "Bild, PDF, Video, Text, Tabellen, Folien, Mindmaps, Spiele, Code und mehr – lokal im Browser, ohne Konto.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

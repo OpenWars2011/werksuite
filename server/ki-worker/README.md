@@ -67,7 +67,11 @@ npx wrangler secret put STRIPE_SCHLUESSEL
 
 `https://openwars2011.github.io/werksuite/danke.html?session_id={CHECKOUT_SESSION_ID}`
 
-Für Schulen einen zweiten Zahlungslink anlegen: CHF 99.– pro Jahr, wiederkehrend, gleiche Weiterleitung, ein eigenes Textfeld „Name der Schule“
+Für das **Jahresabo** in Stripe beim Produkt „WerkSuite Pro“ einen zweiten Preis anlegen: CHF 20.–, wiederkehrend, jährlich. Daraus einen Zahlungslink
+machen, mit derselben Weiterleitung wie oben, und ihn in `wk-pro.js` bei `stripeJahr:''` eintragen. Erst dann erscheint das Jahresabo auf der Startseite
+und im Pro-Fenster. Am Server ist nichts zu ändern.
+
+Für Schulen einen weiteren Zahlungslink anlegen: CHF 99.– pro Jahr, wiederkehrend, gleiche Weiterleitung, ein eigenes Textfeld „Name der Schule“
 und unter Metadaten `typ` = `schule`. Seinen Link in `wk-pro.js` bei `stripeSchule:''` eintragen.
 
 **Kündigung:** Ist das Abo beendet, gibt der Server keine neue Lizenz mehr aus. Die letzte läuft am Ende der bezahlten Zeit ab.

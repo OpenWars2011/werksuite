@@ -38,7 +38,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.filters{display:flex
 </main>
 <div id="toast"></div>
 <script>
-const APPS={FormularWerk:['#7c5cff','#0ea5e9','Fm'],PixelWerk:['#ff7a1a','#ff4d4d','Px'],PDFWerk:['#e11d48','#be123c','Pd'],VideoWerk:['#6366f1','#8b5cf6','Vi'],FotoWerk:['#0ea5e9','#2563eb','Fo'],VektorWerk:['#f59e0b','#ea580c','Ve'],MotionWerk:['#a78bfa','#ec4899','Mo'],TextWerk:['#2b6cf0','#60a5fa','Tx'],TabellenWerk:['#1f9d55','#4ade80','Tb'],FolienWerk:['#e8590c','#fbbf24','Fl'],KlangWerk:['#0ca678','#38d9a9','Kl'],LayoutWerk:['#d6336c','#f472b6','La'],ProtoWerk:['#0ea5e9','#6366f1','Pr'],TrickWerk:['#eab308','#f97316','Tr'],CADWerk:['#3b82f6','#22d3ee','CA'],MaterialWerk:['#14b8a6','#a3e635','Ma'],TexturWerk:['#ef4444','#f59e0b','3D']};
+const APPS={KartenWerk:['#06b6d4','#3b82f6','Ka'],CodeWerk:['#22c55e','#0ea5e9','Co'],SpielWerk:['#f43f5e','#a855f7','Sp'],FormularWerk:['#7c5cff','#0ea5e9','Fm'],PixelWerk:['#ff7a1a','#ff4d4d','Px'],PDFWerk:['#e11d48','#be123c','Pd'],VideoWerk:['#6366f1','#8b5cf6','Vi'],FotoWerk:['#0ea5e9','#2563eb','Fo'],VektorWerk:['#f59e0b','#ea580c','Ve'],MotionWerk:['#a78bfa','#ec4899','Mo'],TextWerk:['#2b6cf0','#60a5fa','Tx'],TabellenWerk:['#1f9d55','#4ade80','Tb'],FolienWerk:['#e8590c','#fbbf24','Fl'],KlangWerk:['#0ca678','#38d9a9','Kl'],LayoutWerk:['#d6336c','#f472b6','La'],ProtoWerk:['#0ea5e9','#6366f1','Pr'],TrickWerk:['#eab308','#f97316','Tr'],CADWerk:['#3b82f6','#22d3ee','CA'],MaterialWerk:['#14b8a6','#a3e635','Ma'],TexturWerk:['#ef4444','#f59e0b','3D']};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)};
 const openDB=(n,v)=>new Promise((res,rej)=>{const r=v?indexedDB.open(n,v):indexedDB.open(n);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blockiert – bitte offene WerkSuite-Apps schließen'))});
@@ -96,7 +96,7 @@ async function applyBackup(B){if(B.format!=='werksuite-backup')throw new Error('
   for(const [k,v] of Object.entries(B.ls||{}))if(!LOCAL_ONLY(k))localStorage.setItem(k,v)}
 load();
 </script>
-<script src="wk-pro.js?v=8"></script><script src="wk-sync.js?v=2"></script><script src="wk-teilen.js?v=1"></script><script>$("#links").onclick=()=>WKTeilen.meine();$("#teil").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".pdf,image/*,video/*,audio/*";i.onchange=()=>i.files[0]&&WKTeilen.linkDlg(i.files[0]);i.click()}</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
-<script src="wk-i18n-en.js?v=5"></script><script src="wk-i18n.js?v=1"></script>
+<script src="wk-pro.js?v=10"></script><script src="wk-sync.js?v=2"></script><script src="wk-teilen.js?v=2"></script><script>$("#links").onclick=()=>WKTeilen.meine();$("#teil").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".pdf,image/*,video/*,audio/*";i.onchange=()=>i.files[0]&&WKTeilen.linkDlg(i.files[0]);i.click()}</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-i18n-en.js?v=6"></script><script src="wk-i18n.js?v=2"></script>
 </body>
 </html>
