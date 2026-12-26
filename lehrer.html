@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   <textarea id="key" rows="2" placeholder="Schlüssel einfügen …"></textarea><div class="row" style="margin-top:8px"><button class="btn go" id="mk">Link erstellen</button><span id="km" class="muted"></span></div>
   <input id="link" readonly style="margin-top:8px;display:none"></div>
 </main>
-<script src="wk-pro.js?v=7"></script>
+<script src="wk-pro.js?v=8"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DB=()=>new Promise((res,rej)=>{const r=indexedDB.open('werksuite-abgaben',1);r.onupgradeneeded=()=>r.result.createObjectStore('a',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -52,11 +52,12 @@ $('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;con
 $('#clear').onclick=async()=>{if(!items.length||!confirm('Alle '+items.length+' Abgaben aus dieser Liste löschen?'))return;await tx('readwrite',s=>s.clear());list()};
 $('#zip').onclick=async()=>{if(!items.length)return;await new Promise(r=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;document.head.append(s)});const z=new JSZip();items.forEach(a=>z.file((a.name+' – '+a.datei).replace(/[\\/:*?"<>|]/g,'_'),a.daten));
   const b=await z.generateAsync({type:'blob'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='Abgaben '+new Date().toISOString().slice(0,10)+'.zip';l.click()};
+WKPRO.ready.then(()=>{const l=localStorage.getItem('werksuite-lizenz');if(l&&WKPRO.pro&&!$('#key').value)WKPRO.verify(l).then(i=>{if(i?.t==='schule')$('#key').value=l})});
 $('#mk').onclick=async()=>{const k=$('#key').value.trim().replace(/\s+/g,'');const inf=await WKPRO.verify(k);if(!inf){$('#km').textContent='Ungültiger Schlüssel.';return}if(inf.abgelaufen){$('#km').textContent='Dieser Schlüssel ist abgelaufen.';return}
   const l=location.origin.startsWith('http')?location.href.replace(/[^/]*$/,''):'https://openwars2011.github.io/werksuite/';$('#link').value=l+'index.html#lizenz='+k;$('#link').style.display='block';$('#link').select();$('#km').innerHTML='<span class="ok">✓ '+(inf.t==='schule'?'Schullizenz':'Lizenz')+' für '+esc(inf.e||'')+(inf.x?' bis '+new Date(inf.x).toLocaleDateString('de-CH'):'')+'</span> – Link kopieren und an die Klasse schicken.'};
 addEventListener('beforeunload',e=>{if(peer){e.preventDefault();e.returnValue=''}});list();
 </script>
 <script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
-<script src="wk-i18n-en.js?v=4"></script><script src="wk-i18n.js?v=1"></script>
+<script src="wk-i18n-en.js?v=5"></script><script src="wk-i18n.js?v=1"></script>
 </body>
 </html>

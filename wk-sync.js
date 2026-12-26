@@ -10,7 +10,8 @@ const ST=()=>{try{return JSON.parse(localStorage.getItem('wk-sync'))||{}}catch(e
 const MAX=20*1024*1024,AUTO_MIN=30;
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB',when=t=>new Date(t).toLocaleString(isEN()?'en-GB':'de-CH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const say=m=>typeof toast==='function'?toast(m):alert(m);
-async function key(){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('werksuite-sync|'+lic()));return crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt'])}
+/* Abo-Lizenzen tragen einen festen Schlüssel k, damit alte Sicherungen nach einer Verlängerung lesbar bleiben */
+async function key(){let g=lic();try{const p=JSON.parse(atob(g.split('.')[0].replace(/-/g,'+').replace(/_/g,'/')).replace(/[^\x20-\x7e]/g,'?'));if(p.k)g='k|'+p.k}catch(e){}const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('werksuite-sync|'+g));return crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt'])}
 async function pack(obj){const gz=await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();const iv=crypto.getRandomValues(new Uint8Array(12));
   return new Blob([new TextEncoder().encode('WKS1'),iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(),gz)])}
 async function unpack(buf){const u=new Uint8Array(buf);if(new TextDecoder().decode(u.slice(0,4))!=='WKS1')throw new Error(T('Unbekanntes Format','Unknown format'));let pt;

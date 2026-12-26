@@ -4,8 +4,10 @@
                 ohne den Lizenzschlüssel zu kennen; gespeichert wird nur ein Hash der Lizenz-ID).
    /zaehlen     Anonyme Nutzungsstatistik: höchstens eine Meldung pro Gerät und Tag, ohne Cookies und ohne IDs.
    /statistik   Auswertung, nur mit dem geheimen STATISTIK_SCHLUESSEL.
+   Alles Weitere (Links, Formulare, Websites, Galerie, Lizenzen): siehe extra.js.
    Der API-Schlüssel liegt nur hier als Secret (ANTHROPIC_API_KEY). Einrichten: siehe README.md. */
 import Anthropic from "@anthropic-ai/sdk";
+import { extra, seiteZeigen } from "./extra.js";
 
 const PUBLIC_KEY = { kty: "EC", x: "R80J1ykASOTMU4eMFWWTSh8Skkx6ldfZtPU-yt1F7ck", y: "P8B6TMG_F-04ZRv5zKRkzH1jVoCdI2ZUisJS0_OvSvw", crv: "P-256" };
 const MAX_INPUT = 12000;          // Zeichen pro KI-Auftrag
@@ -13,7 +15,7 @@ const MAX_OUTPUT = 2000;          // Tokens pro Antwort
 const PER_MINUTE = 10;            // KI-Aufträge pro Minute und Lizenz
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
-const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "dateien", "vorlagen", "umwandler", "lehrer", "schule"];
+const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
 
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 let pk = null;
@@ -40,7 +42,7 @@ const licId = (info) => sha(`werksuite|${info.e || "?"}|${info.n || "?"}`);
 const cors = (origin) => ({
   "Access-Control-Allow-Origin": origin || "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-Lizenz, X-Schluessel",
+  "Access-Control-Allow-Headers": "Content-Type, X-Lizenz, X-Schluessel, X-Token",
   "Access-Control-Expose-Headers": "X-Stand",
   "Access-Control-Max-Age": "86400",
   Vary: "Origin",
@@ -55,6 +57,8 @@ async function proOnly(key, origin, what) {
 }
 
 export async function handle(request, env, client) {
+  const u0 = new URL(request.url);
+  if (u0.pathname.startsWith("/s/") && request.method === "GET") return seiteZeigen(request, env, u0.pathname.slice(3).replace(/\/+$/, "").toLowerCase());
   const origin = request.headers.get("Origin");
   const allowed = (env.ALLOWED_ORIGINS || "https://openwars2011.github.io,null").split(",").map((s) => s.trim());
   const okOrigin = !origin || allowed.includes(origin);
@@ -64,7 +68,15 @@ export async function handle(request, env, client) {
   if (path === "/schreiben" && m === "POST") return schreiben(request, env, client, origin);
   if (path === "/sync" || path === "/sync/info") return sync(request, env, origin, path, m);
   if (path === "/zaehlen" && m === "POST") return zaehlen(request, env, origin);
+  if (path === "/status" && m === "GET") return json({ ki: !!env.ANTHROPIC_API_KEY, abo: !!(env.STRIPE_SCHLUESSEL && env.LIZENZ_PRIVAT), einladen: !!env.LIZENZ_PRIVAT }, 200, origin);
   if (path === "/statistik" && m === "GET") return statistik(request, env, origin, url);
+  try {
+    const r = await extra(request, env, origin, url, path, m, { json, cors, sha, licId, verifyLicense, proOnly });
+    if (r) return r;
+  } catch (e) {
+    console.error(e);
+    return json({ fehler: "Der Server ist gerade überlastet. Bitte später nochmal versuchen." }, 503, origin);
+  }
   return json({ fehler: "Unbekannte Anfrage." }, 404, origin);
 }
 
@@ -74,6 +86,7 @@ async function schreiben(request, env, client, origin) {
   try { body = await request.json(); } catch { return json({ fehler: "Ungültige Anfrage." }, 400, origin); }
   const { info, err } = await proOnly(body.lizenz, origin, "Online-KI");
   if (err) return err;
+  if (info.t === "test" || info.t === "bonus") return json({ fehler: "Online-KI gibt es nur mit einem bezahlten Pro-Abo. Die lokale KI funktioniert weiterhin." }, 403, origin);
 
   const system = String(body.system || "").slice(0, 2000);
   const prompt = String(body.prompt || "");

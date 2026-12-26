@@ -24,6 +24,8 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.filters{display:flex
 <header>
   <h1>📁 Meine Dateien <a href="index.html">← WerkSuite</a></h1>
   <input type="search" id="q" placeholder="Projekte durchsuchen …">
+  <button class="btn" id="links" title="Geteilte Links und veröffentlichte Seiten verwalten">🔗 Meine Links</button>
+  <button class="btn" id="teil" title="Eine Datei als Link verschicken">📤 Datei teilen</button>
   <button class="btn" id="cloud" title="Projekte über die Cloud auf allen deinen Geräten nutzen (Pro)">☁ Cloud-Sync</button>
   <button class="btn" id="imp" title="Sicherungsdatei (.werksuite) einlesen">⬆ Sicherung laden</button>
   <button class="btn pri" id="exp" title="Alle Projekte, Versionen und Einstellungen als eine Datei herunterladen">⬇ Alles sichern</button>
@@ -36,7 +38,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}.filters{display:flex
 </main>
 <div id="toast"></div>
 <script>
-const APPS={PixelWerk:['#ff7a1a','#ff4d4d','Px'],PDFWerk:['#e11d48','#be123c','Pd'],VideoWerk:['#6366f1','#8b5cf6','Vi'],FotoWerk:['#0ea5e9','#2563eb','Fo'],VektorWerk:['#f59e0b','#ea580c','Ve'],MotionWerk:['#a78bfa','#ec4899','Mo'],TextWerk:['#2b6cf0','#60a5fa','Tx'],TabellenWerk:['#1f9d55','#4ade80','Tb'],FolienWerk:['#e8590c','#fbbf24','Fl'],KlangWerk:['#0ca678','#38d9a9','Kl'],LayoutWerk:['#d6336c','#f472b6','La'],ProtoWerk:['#0ea5e9','#6366f1','Pr'],TrickWerk:['#eab308','#f97316','Tr'],CADWerk:['#3b82f6','#22d3ee','CA'],MaterialWerk:['#14b8a6','#a3e635','Ma'],TexturWerk:['#ef4444','#f59e0b','3D']};
+const APPS={FormularWerk:['#7c5cff','#0ea5e9','Fm'],PixelWerk:['#ff7a1a','#ff4d4d','Px'],PDFWerk:['#e11d48','#be123c','Pd'],VideoWerk:['#6366f1','#8b5cf6','Vi'],FotoWerk:['#0ea5e9','#2563eb','Fo'],VektorWerk:['#f59e0b','#ea580c','Ve'],MotionWerk:['#a78bfa','#ec4899','Mo'],TextWerk:['#2b6cf0','#60a5fa','Tx'],TabellenWerk:['#1f9d55','#4ade80','Tb'],FolienWerk:['#e8590c','#fbbf24','Fl'],KlangWerk:['#0ca678','#38d9a9','Kl'],LayoutWerk:['#d6336c','#f472b6','La'],ProtoWerk:['#0ea5e9','#6366f1','Pr'],TrickWerk:['#eab308','#f97316','Tr'],CADWerk:['#3b82f6','#22d3ee','CA'],MaterialWerk:['#14b8a6','#a3e635','Ma'],TexturWerk:['#ef4444','#f59e0b','3D']};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)};
 const openDB=(n,v)=>new Promise((res,rej)=>{const r=v?indexedDB.open(n,v):indexedDB.open(n);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blockiert – bitte offene WerkSuite-Apps schließen'))});
@@ -77,7 +79,7 @@ async function enc(v){if(v==null||typeof v!=='object')return v;if(v instanceof B
   if(Array.isArray(v)){const o=[];for(const x of v)o.push(await enc(x));return o}const o={};for(const k of Object.keys(v))o[k]=await enc(v[k]);return o}
 function dec(v){if(v==null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(dec);switch(v.__wk){case'blob':return v.name?new File([unb64(v.d)],v.name,{type:v.type}):new Blob([unb64(v.d)],{type:v.type});case'ab':return unb64(v.d);case'ta':return new (globalThis[v.c]||Uint8Array)(unb64(v.d));case'date':return new Date(v.d);
   case'img':return new ImageData(new Uint8ClampedArray(unb64(v.d)),v.w,v.h);case'map':return new Map(dec(v.d));case'set':return new Set(dec(v.d))}const o={};for(const k of Object.keys(v))o[k]=dec(v[k]);return o}
-const LOCAL_ONLY=k=>k==='werksuite-lizenz'||/^wk-(sync|stat)/.test(k);
+const LOCAL_ONLY=k=>k==='werksuite-lizenz'||/^wk-(sync|stat|abo|test)/.test(k);
 async function buildBackup(){const out={format:'werksuite-backup',v:1,date:new Date().toISOString(),dbs:{},ls:{}};
   for(const n of await dbNames()){const d=await openDB(n),S={};for(const s of d.objectStoreNames){const st=d.transaction(s).objectStore(s);S[s]={keyPath:st.keyPath,autoIncrement:st.autoIncrement,indexes:[...st.indexNames].map(x=>{const i=st.index(x);return{n:x,k:i.keyPath,u:i.unique}}),rows:await enc(await rows(d,s))}}out.dbs[n]={version:d.version,stores:S};d.close()}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!LOCAL_ONLY(k))out.ls[k]=localStorage.getItem(k)}return out}
@@ -94,7 +96,7 @@ async function applyBackup(B){if(B.format!=='werksuite-backup')throw new Error('
   for(const [k,v] of Object.entries(B.ls||{}))if(!LOCAL_ONLY(k))localStorage.setItem(k,v)}
 load();
 </script>
-<script src="wk-pro.js?v=7"></script><script src="wk-sync.js?v=1"></script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
-<script src="wk-i18n-en.js?v=4"></script><script src="wk-i18n.js?v=1"></script>
+<script src="wk-pro.js?v=8"></script><script src="wk-sync.js?v=2"></script><script src="wk-teilen.js?v=1"></script><script>$("#links").onclick=()=>WKTeilen.meine();$("#teil").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".pdf,image/*,video/*,audio/*";i.onchange=()=>i.files[0]&&WKTeilen.linkDlg(i.files[0]);i.click()}</script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=1"></script>
+<script src="wk-i18n-en.js?v=5"></script><script src="wk-i18n.js?v=1"></script>
 </body>
 </html>

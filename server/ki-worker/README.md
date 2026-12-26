@@ -44,6 +44,39 @@ npx wrangler secret put STATISTIK_SCHLUESSEL
 
 Denselben Schlüssel gibst du dann auf `statistik.html` ein. Ohne diesen Schlüssel ist die Auswertung gesperrt.
 
+## Automatische Lizenzen, Schul-Abo und Einladungen
+
+Nach einer Zahlung erstellt der Server die Lizenz selbst, und Abos verlängern sich automatisch. Einmal einrichten:
+
+**1. Lizenz-Schlüssel hinterlegen.** Der private Schlüssel liegt danach verschlüsselt bei Cloudflare. In diesem Ordner:
+
+```powershell
+Get-Content ..\..\privat\werksuite-lizenz-PRIVAT.json -Raw | npx wrangler secret put LIZENZ_PRIVAT
+```
+
+Das allein schaltet „Freunde einladen“ frei.
+
+**2. Stripe-Schlüssel.** In Stripe unter Entwickler › API-Schlüssel einen **eingeschränkten Schlüssel** erstellen: nur
+„Checkout Sessions: Lesen“ und „Subscriptions: Lesen“, alles andere „Keine“. Dann im Terminal eingeben (nie in den Chat oder in Dateien):
+
+```powershell
+npx wrangler secret put STRIPE_SCHLUESSEL
+```
+
+**3. Zahlungslinks.** In Stripe beim Zahlungslink für Pro unter „Nach der Zahlung“ auf „Kunden auf deine Website weiterleiten“ stellen, mit dieser Adresse:
+
+`https://openwars2011.github.io/werksuite/danke.html?session_id={CHECKOUT_SESSION_ID}`
+
+Für Schulen einen zweiten Zahlungslink anlegen: CHF 99.– pro Jahr, wiederkehrend, gleiche Weiterleitung, ein eigenes Textfeld „Name der Schule“
+und unter Metadaten `typ` = `schule`. Seinen Link in `wk-pro.js` bei `stripeSchule:''` eintragen.
+
+**Kündigung:** Ist das Abo beendet, gibt der Server keine neue Lizenz mehr aus. Die letzte läuft am Ende der bezahlten Zeit ab.
+
+## Meldungen und Vorlagen prüfen
+
+Auf `verwaltung.html` (gleicher Schlüssel wie die Statistik) siehst du neue Vorlagen und gemeldete Inhalte. Schau regelmässig
+hinein, solange Links, Websites oder Formulare online sind, und lösche verbotene Inhalte rasch.
+
 ## Was der Server macht
 
 | Adresse | Zweck |
@@ -51,6 +84,11 @@ Denselben Schlüssel gibst du dann auf `statistik.html` ein. Ohne diesen Schlüs
 | `POST /schreiben` | Online-KI (Pro): Kontingent pro Lizenz, 10 pro Minute |
 | `GET/PUT/DELETE /sync` | Cloud-Sync (Pro): eine verschlüsselte Sicherung pro Lizenz, höchstens 20 MB, höchstens 1× pro Minute |
 | `POST /zaehlen` | anonyme Statistik, höchstens eine Meldung pro Gerät und Tag |
+| `/teilen` | verschlüsselte Dokumente als Link, höchstens 10 MB, 1 bis 365 Tage |
+| `/formular` | Formulare und verschlüsselte Antworten, höchstens 500 pro Formular |
+| `/seite`, `/s/NAME` | veröffentlichte Websites, höchstens 3 MB, ohne Skript-Zugriff auf andere Seiten |
+| `/galerie`, `/melden`, `/verwaltung` | Vorlagen-Galerie, Meldungen, Prüfung |
+| `/lizenz/stripe`, `/empfehlen` | Lizenz nach Zahlung, Einladungen |
 | `GET /statistik` | Auswertung, nur mit `STATISTIK_SCHLUESSEL` |
 
 **Gratis-Grenzen von Cloudflare KV:** 100'000 Lesezugriffe und 1'000 Schreibzugriffe pro Tag, 1 GB Speicher.
