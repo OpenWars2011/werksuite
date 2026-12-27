@@ -3,7 +3,7 @@
    Gespeichert werden Abo-Nummer, Einladungscode und die selbst gewählten Namen (D1). Die zahlende Person weist sich mit ihrer Stripe-Sitzung aus. */
 const TAG = 86400000, PLAETZE = 4, BEITRITTE = 8, CODE_TAGE = 14;
 
-/* h = {ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit} aus extra.js */
+/* h = {ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit, erstattet} aus extra.js */
 export async function familie(env, h) {
   const { ok, bad, sha, rid, okId, clip } = h, DB = env.DB, was = h.seg[1];
   if (!DB || !env.STRIPE_SCHLUESSEL || !env.LIZENZ_PRIVAT) return bad("Das Familien-Abo ist noch nicht eingerichtet.", 503);
@@ -11,7 +11,7 @@ export async function familie(env, h) {
   const perCode = async (c) => okId(c) ? await DB.prepare("SELECT * FROM familien WHERE code=? AND codeBis>?").bind(c, Date.now()).first() : null;
   const lizenz = (m, x) => h.signieren({ e: m.name, x, n: m.id, k: m.k, t: "familie" });
   /* Läuft das Abo noch? Gibt {x} oder {err} */
-  const laeuft = async (aboId) => { const r = await h.stripe("subscriptions/" + aboId); if (r.status === 404) return { err: bad("Dieses Familien-Abo gibt es nicht mehr.", 402) }; if (!r.ok) return { err: bad("Stripe ist gerade nicht erreichbar. Bitte gleich nochmal versuchen.", 502) }; return h.laufzeit(await r.json()); };
+  const laeuft = async (aboId) => { const r = await h.stripe("subscriptions/" + aboId); if (r.status === 404) return { err: bad("Dieses Familien-Abo gibt es nicht mehr.", 402) }; if (!r.ok) return { err: bad("Stripe ist gerade nicht erreichbar. Bitte gleich nochmal versuchen.", 502) }; const s = await r.json(), l = h.laufzeit(s); return !l.err && (await h.erstattet(s)) ? { err: bad("Dieses Familien-Abo wurde zurückerstattet und ist beendet.", 402) } : l; };
 
   if (h.m === "GET" && h.seg.length === 2) {
     if (await h.zuViel("familie")) return bad("Bitte kurz warten.", 429);

@@ -7,6 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 MODEL = "claude-haiku-5-5"
 EFFORT = "low"
 QUOTA = "300"
+QUOTA_TAG = "60"
+QUOTA_TAG_SCHULE = "600"
+QUOTA_ALLE = "3000"
 QUOTA_SCHULE = "3000"
 ALLOWED_ORIGINS = "https://openwars2011.github.io,null"
 

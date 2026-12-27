@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><script src="wk-idbfix.js?v=2"></script>
+<head><script src="wk-freund.js?v=1"></script><script src="wk-idbfix.js?v=2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datei-Umwandler – WerkSuite</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f0d10">
@@ -76,12 +76,12 @@ function showRes(){$('#res').style.display=results.length?'':'none';const O=$('#
   O.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>dl(results[+b.dataset.dl]));O.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>toShelf(results[+b.dataset.sh]))}
 function dl(r){const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('#clr').onclick=()=>{results=[];showRes()};
-$('#zip').onclick=async()=>{try{busy(T('Packe ZIP …','Zipping …'));await loadJS(CDN.jszip);const z=new JSZip(),used={};for(const r of results.filter(r=>r.blob)){let n=r.name;if(used[n]){n=base(n)+' ('+(++used[n])+')'+(/\.[^.]+$/.exec(r.name)?.[0]||'')}else used[n]=1;z.file(n,r.blob)}dl({name:'WerkSuite-Umwandlung.zip',blob:await z.generateAsync({type:'blob'})})}catch(e){toast(e.message)}busy()};
+$('#zip').onclick=async()=>{try{busy(T('Packe ZIP …','Zipping …'));await loadJS(CDN.jszip);const z=new JSZip(),used={};for(const r of results.filter(r=>r.blob)){let n=r.name;if(used[n]){n=base(n)+' ('+(++used[n])+')'+(/\.[^.]+$/.exec(r.name)?.[0]||'')}else used[n]=1;z.file(n,r.blob)}dl({name:'WerkSuite-Umwandlung.zip',blob:await z.generateAsync({type:'blob'})})}catch(e){toast(WKKlar(e))}busy()};
 async function toShelf(r){try{const it={id:Math.random().toString(36).slice(2),ts:Date.now(),from:T('Umwandler','Converter'),name:r.name};
   if(r.shelf==='image')Object.assign(it,{type:'image',blob:r.blob});else if(r.shelf==='audio')Object.assign(it,{type:'audio',blob:r.blob});else if(r.shelf==='table')Object.assign(it,{type:'table',rows:r.rows});else Object.assign(it,{type:'text',text:await r.blob.text(),...(r.html?{html:r.html}:{})});
   const db=await new Promise((res,rej)=>{const q=indexedDB.open('werksuite-shelf',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
   await new Promise((res,rej)=>{const t=db.transaction('items','readwrite');t.objectStore('items').put(it);t.oncomplete=res;t.onerror=()=>rej(t.error)});db.close();
-  try{new BroadcastChannel('werksuite').postMessage({t:'add',name:it.name,from:it.from})}catch(e){}toast(T('In der WerkSuite-Ablage – in jeder App über 📥 einfügen','On the WerkSuite shelf – insert it in any app via 📥'))}catch(e){toast(e.message)}}
+  try{new BroadcastChannel('werksuite').postMessage({t:'add',name:it.name,from:it.from})}catch(e){}toast(T('In der WerkSuite-Ablage – in jeder App über 📥 einfügen','On the WerkSuite shelf – insert it in any app via 📥'))}catch(e){toast(WKKlar(e))}}
 
 /* ---------- Umwandeln ---------- */
 async function run(k,g){const o={};g.querySelectorAll('[data-o]').forEach(x=>o[x.dataset.o]=x.type==='checkbox'?x.checked:x.value);const L=queue[k].slice();
@@ -145,7 +145,7 @@ const CONV={
  async pptx(f,o){const n=base(f.name),S=await pptxText(f);const t=o.to==='md'?S.map((p,i)=>`## ${T('Folie','Slide')} ${i+1}${p[0]?': '+p[0]:''}\n\n`+p.slice(1).map(x=>'- '+x).join('\n')).join('\n\n'):S.map((p,i)=>`— ${T('Folie','Slide')} ${i+1} —\n`+p.join('\n')).join('\n\n');out(n+(o.to==='md'?'.md':'.txt'),new Blob([t],{type:'text/plain;charset=utf-8'}),'text')}};
 render();
 </script>
-<script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=2"></script>
-<script src="wk-i18n-en.js?v=9"></script><script src="wk-i18n.js?v=3"></script>
+<script src="wk-zugang.js?v=2"></script><script src="wk-statistik.js?v=2"></script>
+<script src="wk-i18n-en.js?v=10"></script><script src="wk-i18n.js?v=3"></script>
 <script>addEventListener("load",()=>{if(location.protocol==="file:")document.querySelectorAll('a[href^="werkzeuge/"],a[href^="anleitungen/"]').forEach(a=>a.href="https://openwars2011.github.io/werksuite/"+a.getAttribute("href"))});</script></body>
 </html>

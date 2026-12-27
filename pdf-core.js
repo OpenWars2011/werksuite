@@ -23,7 +23,7 @@ function hexRgb(h){const n=parseInt(h.slice(1),16);return rgb((n>>16&255)/255,(n
 /* ---------- Laden ---------- */
 async function loadBytes(b,name,{keepObjs=false,keepHist=false,scrollTo}={}){
   const old=cur;bytes=b;if(name)fileName=name;
-  try{pdf=await pdfjsLib.getDocument({data:b.slice()}).promise}catch(e){busy(false);if(e.name==='PasswordException'){return askPassword(b,name)}toast('Datei konnte nicht gelesen werden: '+e.message);throw e}
+  try{pdf=await pdfjsLib.getDocument({data:b.slice()}).promise}catch(e){busy(false);if(e.name==='PasswordException'){return askPassword(b,name)}toast('Datei konnte nicht gelesen werden: '+WKKlar(e));throw e}
   pages=[];for(let i=0;i<pdf.numPages;i++){const p=await pdf.getPage(i+1),vp=p.getViewport({scale:1});pages.push({w:vp.width,h:vp.height,vp,rot:p.rotate})}
   if(!keepObjs)objs=pages.map(()=>[]);while(objs.length<pages.length)objs.push([]);objs.length=pages.length;
   if(!keepHist){hist=[];fut=[]}textCache=[];selPages.clear();

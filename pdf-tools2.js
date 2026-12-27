@@ -31,7 +31,7 @@ function protectDialog(){if(!needDoc())return;dialog('PDF-Datei schützen',`<div
   <p class="hint">Es wird eine geschützte Kopie (AES-Verschlüsselung) heruntergeladen. Merke dir das Passwort gut – es lässt sich nicht wiederherstellen.</p>`,{okText:'Geschützt speichern',onOk:async()=>{const up=$('#pu').value;if(!up||up!==$('#pu2').value){toast('Passwörter fehlen oder stimmen nicht überein.');return false}
   busy(true,'Verschlüssle…');try{const m=await import('https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.9.2/+esm'),d=await m.PDFDocument.load(await exportBytes(),{ignoreEncryption:true}),ed=$('#pe').checked;
     d.encrypt({userPassword:up,ownerPassword:$('#po').value||up+'#owner',permissions:{printing:$('#pp').checked?'highResolution':false,modifying:ed,copying:$('#pc').checked,annotating:ed,fillingForms:true,contentAccessibility:true,documentAssembly:ed}});
-    download(await d.save(),baseName()+'_geschützt.pdf');toast('Geschützte Datei gespeichert.')}catch(e){toast('Verschlüsseln fehlgeschlagen: '+e.message,5000);return false}finally{busy(false)}}})}
+    download(await d.save(),baseName()+'_geschützt.pdf');toast('Geschützte Datei gespeichert.')}catch(e){toast('Verschlüsseln fehlgeschlagen: '+WKKlar(e),5000);return false}finally{busy(false)}}})}
 
 /* ---------- Formulare ---------- */
 async function formsDialog(){if(!needDoc())return;const doc=await PDFDocument.load(await exportBytes(),{ignoreEncryption:true}),form=doc.getForm(),fields=form.getFields();
@@ -55,7 +55,7 @@ function ocrDialog(){if(!needDoc())return;dialog('Scan & OCR (Texterkennung)',`<
     for(const i of t){cp=i;const s=2,{c}=await renderToCanvas(pdf,i,s),{data}=await worker.recognize(c);
       drawInView(doc,i,(pg,W,H)=>{pg.pushOperators(setTextRenderingMode(TextRenderingMode.Invisible));(data.words||[]).forEach(wd=>{const txt=safeText(f,wd.text.trim());if(!txt)return;const b=wd.bbox,x=b.x0/s,y1=b.y1/s,bw=(b.x1-b.x0)/s,bh=(b.y1-b.y0)/s,u=f.widthOfTextAtSize(txt,1)||1,size=Math.max(2,Math.min(200,bw/u));
         pg.drawText(txt,{x,y:H-y1+bh*.18,size,font:f});words++})})}
-    pushHist('Texterkennung');await loadBytes(await doc.save(),null,{keepObjs:true,keepHist:true});toast(`Texterkennung fertig: ${words} Wörter erkannt.`,4000)}catch(e){toast('OCR fehlgeschlagen: '+e.message,5000)}finally{worker&&worker.terminate();busy(false)}}})}
+    pushHist('Texterkennung');await loadBytes(await doc.save(),null,{keepObjs:true,keepHist:true});toast(`Texterkennung fertig: ${words} Wörter erkannt.`,4000)}catch(e){toast('OCR fehlgeschlagen: '+WKKlar(e),5000)}finally{worker&&worker.terminate();busy(false)}}})}
 
 /* ---------- Dateien vergleichen ---------- */
 async function docLines(d){const out=[];for(let i=0;i<d.numPages;i++){const pg=await d.getPage(i+1),tc=await pg.getTextContent();let line='',lastY=null;tc.items.forEach(it=>{const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>2){if(line.trim())out.push(line.trim());line=''}line+=it.str+(it.hasEOL?'':'');lastY=y});if(line.trim())out.push(line.trim())}return out}

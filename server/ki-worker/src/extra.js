@@ -5,6 +5,7 @@
    /galerie       Vorlagen-Galerie, erscheint erst nach Freigabe
    /spiele        Spiele-Galerie, siehe spiele.js
    /melden, /verwaltung   Inhalte melden, prüfen, löschen
+   /rueckmeldung  Fehler, Idee oder Lob, ohne Konto und ohne Kennung; nach 180 Tagen gelöscht
    /lizenz/stripe Lizenz nach Stripe-Zahlung automatisch ausstellen und verlängern
    /familie       Familien-Abo, siehe familie.js
    /scan          Handy als Scanner, siehe scan.js
@@ -19,6 +20,7 @@ import { VORSCHAU_APPS, bildOk } from "./vorschau.js";
 import { spiele, spieleListe, spieleAktion } from "./spiele.js";
 const DAY = 86400, MB = 1048576;
 const TEILEN_MAX = 10 * MB, SEITE_MAX = 3 * MB, FORM_MAX = 60000, ANTWORT_MAX = 40000, ANTWORTEN_MAX = 500, VORLAGE_MAX = 2 * MB;
+const RUECK_MAX = 500;                                 // so viele Rückmeldungen warten höchstens
 const QUOTA = { stueck: 60, bytes: 60 * MB };          // pro Lizenz, alles zusammen
 const TAGE = [1, 7, 30, 90, 365];
 const LOHN_JE = 1, LOHN_MAX = 4;                       // eine geworbene Person = 30 Tage Pro, höchstens viermal
@@ -30,6 +32,11 @@ const okId = (s) => /^[a-z0-9]{6,24}$/.test(s || "");
 const clip = (s, n) => String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
 const b64url = (b) => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const inTagen = (d) => new Date(Date.now() + d * DAY * 1000).toISOString().slice(0, 10);
+
+/* Hinweis für alle (Störung, Wartung): {id, art, de, en, bis} oder null */
+export async function hinweisLesen(env) {
+  try { const h = JSON.parse((await env.KV.get("hinweis", { cacheTtl: 60 })) || "null"); return h && h.bis > Date.now() ? h : null; } catch { return null; }
+}
 
 /* c = {json, cors, sha, licId, verifyLicense, proOnly} aus index.js */
 export async function extra(request, env, origin, url, path, m, c) {
@@ -157,19 +164,30 @@ export async function extra(request, env, origin, url, path, m, c) {
     await KV.put(`meld:${Date.now()}:${rid(6)}`, JSON.stringify({ art: b.art, id: b.id, grund: clip(b.grund, 1000), link: clip(b.link, 400) }), { expirationTtl: 90 * DAY });
     return ok({ ok: true });
   }
+  if (path === "/rueckmeldung" && m === "POST") {
+    if (await zuViel("rueckmeldung")) return bad("Bitte kurz warten.", 429);
+    const b = await body(12000); if (!b || !["fehler", "idee", "lob"].includes(b.art) || clip(b.text, 2000).length < 3) return bad("Bitte schreib ein paar Worte dazu.");
+    if ((await KV.list({ prefix: "rueck:", limit: RUECK_MAX })).keys.length >= RUECK_MAX) return bad("Gerade sind sehr viele Rückmeldungen eingegangen. Bitte versuch es morgen nochmal.", 429);
+    await KV.put(`rueck:${Date.now()}:${rid(6)}`, JSON.stringify({ art: b.art, text: clip(b.text, 2000), technik: clip(b.technik, 600) }), { expirationTtl: 180 * DAY });
+    return ok({ ok: true });
+  }
   if (path === "/verwaltung") {
     if (!env.STATISTIK_SCHLUESSEL) return bad("Die Verwaltung ist noch nicht eingerichtet (STATISTIK_SCHLUESSEL fehlt).", 403);
     if (await zuViel("verwaltung")) return bad("Zu viele Versuche – bitte kurz warten.", 429);
     if ((await sha("s|" + (request.headers.get("X-Schluessel") || ""))) !== (await sha("s|" + env.STATISTIK_SCHLUESSEL))) return bad("Falscher Schlüssel.", 403);
-    const alle = async (pre) => { const l = await KV.list({ prefix: pre, limit: 100 }); const v = await Promise.all(l.keys.map((k) => KV.get(k.name))); return l.keys.map((k, i) => ({ key: k.name, ...JSON.parse(v[i] || "{}") })); };
-    if (m === "GET") return ok({ neu: await alle("vneu:"), meldungen: await alle("meld:"), spneu: await alle("spneu:"), spiele: await spieleListe(env), galerie: JSON.parse((await KV.get("galerie")) || "[]") });
+    const alle = async (pre, limit = 100) => { const l = await KV.list({ prefix: pre, limit }); const v = await Promise.all(l.keys.map((k) => KV.get(k.name))); return l.keys.map((k, i) => ({ key: k.name, ...JSON.parse(v[i] || "{}") })); };
+    if (m === "GET") return ok({ neu: await alle("vneu:"), meldungen: await alle("meld:"), rueck: await alle("rueck:", 200), hinweis: await hinweisLesen(env), spneu: await alle("spneu:"), spiele: await spieleListe(env), galerie: JSON.parse((await KV.get("galerie")) || "[]") });
     if (m === "POST") {
       const b = await body(2000), id = String(b?.id || ""); if (!b) return bad("Ungültige Anfrage.");
       const G = async () => JSON.parse((await KV.get("galerie")) || "[]");
       if (/^spiel-(freigeben|ablehnen|loeschen)$/.test(b.aktion) && okId(id)) { const f = await spieleAktion(env, b.aktion, id); return f ? bad(f, 404) : ok({ ok: true }); }
       if (b.aktion === "freigeben" && okId(id)) { const v = JSON.parse((await KV.get("vneu:" + id)) || "null"); if (!v) return bad("Nicht gefunden.", 404); const { daten, bild, ...info } = v, L = await G(); const klein = (bild || "").length < 60000 ? bild : ""; await KV.put("vorl:" + id, JSON.stringify({ ...info, daten })); await KV.put("galerie", JSON.stringify([{ ...info, bild: klein }, ...L].slice(0, 200))); await KV.delete("vneu:" + id); return ok({ ok: true }); }
       if (b.aktion === "ablehnen" && okId(id)) { await KV.delete("vneu:" + id); return ok({ ok: true }); }
-      if (b.aktion === "erledigt" && /^meld:[\d]+:[a-z0-9]+$/.test(id)) { await KV.delete(id); return ok({ ok: true }); }
+      if (b.aktion === "erledigt" && /^(meld|rueck):[\d]+:[a-z0-9]+$/.test(id)) { await KV.delete(id); return ok({ ok: true }); }
+      if (b.aktion === "hinweis") {
+        const de = clip(b.de, 300), std = Math.max(1, Math.min(336, Number(b.stunden) || 24)); if (!de) { await KV.delete("hinweis"); return ok({ ok: true }); }
+        await KV.put("hinweis", JSON.stringify({ id: rid(6), art: b.art === "stoerung" ? "stoerung" : "info", de, en: clip(b.en, 300), bis: Date.now() + std * 3600000 }), { expirationTtl: std * 3600 }); return ok({ ok: true });
+      }
       if (b.aktion === "loeschen" && /^[a-z0-9-]{3,40}$/.test(id)) {
         if (b.art === "galerie") { await KV.put("galerie", JSON.stringify((await G()).filter((x) => x.id !== id))); await KV.delete("vorl:" + id); return ok({ ok: true }); }
         const pre = { teilen: "teil:", seite: "seite:", formular: "form:" }[b.art]; if (!pre) return bad("Unbekannte Art.");
@@ -195,6 +213,12 @@ export async function extra(request, env, origin, url, path, m, c) {
     const ende = sub.current_period_end || Math.max(0, ...(sub.items?.data || []).map((x) => x.current_period_end || 0)); if (!ende) return { err: bad("Laufzeit unbekannt.", 502) };
     return { x: new Date(ende * 1000 + 3 * DAY * 1000).toISOString().slice(0, 10) };          // 3 Tage Puffer, damit die Verlängerung nahtlos ist
   };
+  /* Wurde die letzte Zahlung ganz zurückerstattet? Dann gibt es kein Pro mehr, auch wenn das Abo bei Stripe noch offen steht.
+     Darf der Schlüssel keine Zahlungen lesen oder klappt die Abfrage nicht, gilt die Zahlung als in Ordnung. */
+  const erstattet = async (sub) => {
+    const kunde = typeof sub.customer === "string" ? sub.customer : sub.customer?.id; if (!/^cus_\w+$/.test(kunde || "")) return false;
+    try { const r = await stripe(`charges?customer=${kunde}&limit=10`); if (!r.ok) return false; const c = (await r.json()).data?.find((x) => x.status === "succeeded" && x.paid); return c?.refunded === true; } catch { return false; }
+  };
   /* Stripe-Sitzung prüfen: {s, sub, x, typ} oder {err} */
   const abo = async (session) => {
     const sid = String(session || ""); if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) return { err: bad("Ungültiger Zahlungslink.") };
@@ -204,6 +228,7 @@ export async function extra(request, env, origin, url, path, m, c) {
     if (!sub || typeof sub !== "object") return { err: bad("Zu dieser Zahlung gibt es kein Abo.", 404) };
     if (!["paid", "no_payment_required"].includes(s.payment_status)) return { err: bad("Die Zahlung ist noch nicht abgeschlossen.", 402) };
     const l = laufzeit(sub); if (l.err) return l;
+    if (await erstattet(sub)) return { err: bad("Diese Zahlung wurde zurückerstattet. Pro ist deshalb beendet.", 402) };
     const pr = sub.items?.data?.[0]?.price, fam5 = pr?.currency === "chf" && pr.unit_amount === 500 && pr.recurring?.interval === "month";   // Familien-Abo auch ohne Metadaten am Preis erkennen (CHF 5.– im Monat)
     const link = (v) => v && s.payment_link === v, typ = link(env.STRIPE_LINK_SCHULE) || s.metadata?.typ === "schule" ? "schule" : link(env.STRIPE_LINK_FAMILIE) || s.metadata?.typ === "familie" || fam5 ? "familie" : "pro";
     return { s, sub, x: l.x, typ };
@@ -223,7 +248,7 @@ export async function extra(request, env, origin, url, path, m, c) {
   if (seg[0] === "scan") return scan(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, token });
   if (seg[0] === "tausch") return tausch(env, { ok, bad, m, seg, body, zuViel, rid, okId });
   if (seg[0] === "gruppe") return gruppe(request, env, { ok, bad, m, seg, body, zuViel, rid, okId, cors: c.cors(origin) });
-  if (seg[0] === "familie") return familie(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit });
+  if (seg[0] === "familie") return familie(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit, erstattet });
 
   /* ---------- Weiterempfehlen ---------- */
   if (seg[0] === "empfehlen") {

@@ -4,12 +4,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>.afb{float:right;margin:2px
 const _paintTW=paint;paint=function(){_paintTW();const s=S();const tb=$('#g');if(!tb||!tb.rows.length)return;
   // Zellen verbinden
   for(let r=0;r<ROWS;r++){const tr=tb.rows[r+1];for(let c=0;c<COLS;c++){const t=tr.cells[c+1];if(t.colSpan!==1)t.colSpan=1;if(t.rowSpan!==1)t.rowSpan=1;if(t.style.display==='none')t.style.display=''}}
-  (s.merges||[]).forEach(m=>{const t=td(m.r0,m.c0);if(!t)return;t.colSpan=m.c1-m.c0+1;t.rowSpan=m.r1-m.r0+1;t.style.textAlign=t.style.textAlign||'center';t.style.verticalAlign='middle';for(let r=m.r0;r<=m.r1;r++)for(let c=m.c0;c<=m.c1;c++)if(r!==m.r0||c!==m.c0){const o=td(r,c);if(o)o.style.display='none'}});
+  (s.merges||[]).forEach(m=>{const t=td(m.r0,m.c0);if(!t)return;t.colSpan=m.c1-m.c0+1;t.rowSpan=m.r1-m.r0+1;if(!m.o){t.style.textAlign=t.style.textAlign||'center';t.style.verticalAlign='middle'}for(let r=m.r0;r<=m.r1;r++)for(let c=m.c0;c<=m.c1;c++)if(r!==m.r0||c!==m.c0){const o=td(r,c);if(o)o.style.display='none'}});
   // AutoFilter
   for(let r=0;r<ROWS;r++)tb.rows[r+1].style.display='';const f=s.filter;if(f){for(let c=f.c0;c<=f.c1;c++){const t=td(f.r,c);if(!t)continue;const b=document.createElement('span');b.className='afb'+((f.hide[c]||[]).length?' on':'');b.textContent='▼';b.dataset.fc=c;t.prepend(b)}
     for(let r=f.r+1;r<ROWS;r++){let hide=false;for(const [c,L] of Object.entries(f.hide)){if(!L.length)continue;const v=String(fmtVal(getVal(book.act,refName(+c,r)),cell(r,+c)?.s?.fmt));if(L.includes(v)){hide=true;break}}if(hide)tb.rows[r+1].style.display='none'}}
   // Fixierte Zeilen
-  $$('#g td.fz').forEach(t=>t.classList.remove('fz'));if(s.freeze){for(let r=0;r<s.freeze;r++)for(let c=0;c<COLS;c++){const t=td(r,c);t.classList.add('fz');t.style.top=22+r*23+'px'}}};
+  $$('#g td.fz').forEach(t=>t.classList.remove('fz'));if(s.freeze){let top=22;for(let r=0;r<s.freeze&&r<ROWS;r++){for(let c=0;c<COLS;c++){const t=td(r,c);t.classList.add('fz');t.style.top=top+'px';if(t.style.backgroundColor==='')t.style.backgroundColor='#fff'}top+=s.hr?.[r]?0:s.rh?.[r]||s.rh0||23}}};
 /* Zellen verbinden */
 function mergeCells(){const R=selRect();if(R.r0===R.r1&&R.c0===R.c1)return toast('Mehrere Zellen markieren.');const s=S();s.merges=s.merges||[];H.push('Zellen verbinden');s.merges=s.merges.filter(m=>m.r1<R.r0||m.r0>R.r1||m.c1<R.c0||m.c0>R.c1);let lost=0;for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++)if((r!==R.r0||c!==R.c0)&&cell(r,c)?.v!==undefined&&cell(r,c)?.v!==''){lost++;delete s.cells[refName(c,r)]}s.merges.push({...R});if(lost)toast('Nur der Wert der linken oberen Zelle bleibt erhalten.');anc={r:R.r0,c:R.c0};cur={...anc};changed()}
 function unmerge(){const s=S(),R=selRect();if(!s.merges)return;H.push('Verbund aufheben');s.merges=s.merges.filter(m=>m.r1<R.r0||m.r0>R.r1||m.c1<R.c0||m.c0>R.c1);changed()}

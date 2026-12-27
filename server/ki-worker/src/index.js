@@ -3,11 +3,12 @@
    /sync        Cloud-Sync (Pro): speichert eine verschlüsselte Sicherung pro Lizenz (der Server kann sie nicht lesen,
                 ohne den Lizenzschlüssel zu kennen; gespeichert wird nur ein Hash der Lizenz-ID).
    /zaehlen     Anonyme Nutzungsstatistik: höchstens eine Meldung pro Gerät und Tag, ohne Cookies und ohne IDs.
+   /status      Was eingerichtet ist, plus ein Hinweis der Betreiber (z. B. Wartung).
    /statistik   Auswertung, nur mit dem geheimen STATISTIK_SCHLUESSEL.
    Alles Weitere (Links, Formulare, Websites, Galerie, Lizenzen): siehe extra.js.
    Der API-Schlüssel liegt nur hier als Secret (ANTHROPIC_API_KEY). Einrichten: siehe README.md. */
 import Anthropic from "@anthropic-ai/sdk";
-import { extra, seiteZeigen } from "./extra.js";
+import { extra, seiteZeigen, hinweisLesen } from "./extra.js";
 import { spielbild } from "./spiele.js";
 import { aufraeumen } from "./scan.js";
 import { tauschAufraeumen } from "./tausch.js";
@@ -18,6 +19,8 @@ const PUBLIC_KEY = { kty: "EC", x: "R80J1ykASOTMU4eMFWWTSh8Skkx6ldfZtPU-yt1F7ck"
 const MAX_INPUT = 12000;          // Zeichen pro KI-Auftrag
 const MAX_OUTPUT = 2000;          // Tokens pro Antwort
 const PER_MINUTE = 10;            // KI-Aufträge pro Minute und Lizenz
+const PRO_TAG = 60, PRO_TAG_SCHULE = 600;   // KI-Aufträge pro Tag und Lizenz (QUOTA_TAG, QUOTA_TAG_SCHULE)
+const ALLE_TAG = 3000;            // KI-Aufträge pro Tag für alle zusammen (QUOTA_ALLE): Obergrenze für die Kosten, auch bei Fehlern oder Missbrauch
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
 const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "scan", "schnell", "erweiterung", "senden", "gruppe", "meine", "schrift", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
@@ -77,7 +80,7 @@ export async function handle(request, env, client) {
   if (path === "/schreiben" && m === "POST") return schreiben(request, env, client, origin);
   if (path === "/sync" || path === "/sync/info") return sync(request, env, origin, path, m);
   if (path === "/zaehlen" && m === "POST") return zaehlen(request, env, origin);
-  if (path === "/status" && m === "GET") return json({ ki: !!env.ANTHROPIC_API_KEY, abo: !!(env.STRIPE_SCHLUESSEL && env.LIZENZ_PRIVAT), einladen: !!env.LIZENZ_PRIVAT, spiele: !!env.DB }, 200, origin);
+  if (path === "/status" && m === "GET") return json({ ki: !!env.ANTHROPIC_API_KEY, abo: !!(env.STRIPE_SCHLUESSEL && env.LIZENZ_PRIVAT), einladen: !!env.LIZENZ_PRIVAT, spiele: !!env.DB, hinweis: await hinweisLesen(env) }, 200, origin);
   if (path === "/statistik" && m === "GET") return statistik(request, env, origin, url);
   try {
     const r = await extra(request, env, origin, url, path, m, { json, cors, sha, licId, verifyLicense, proOnly });
@@ -88,6 +91,21 @@ export async function handle(request, env, client) {
   }
   return json({ fehler: "Unbekannte Anfrage." }, 404, origin);
 }
+
+/* ---------------- Zähler ----------------
+   Zählt in der Datenbank in einem einzigen Schritt, damit auch hundert gleichzeitige Anfragen keine Grenze überspringen.
+   L = [[Schlüssel, Grenze, Ablauf in ms]]. Ergebnis: -1 = alles frei und gezählt, sonst die Nummer der ersten erreichten Grenze (dann ist nichts gezählt). */
+async function zaehleHoch(env, L) {
+  const fertig = [];
+  for (let i = 0; i < L.length; i++) {
+    const [k, max, dauer] = L[i];
+    const r = max > 0 ? await env.DB.prepare("INSERT INTO zaehler (k,n,bis) VALUES (?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=n+1 WHERE n<?3 RETURNING n").bind(k, Date.now() + dauer, max).first() : null;
+    if (!r) { await zaehleZurueck(env, fertig); return { voll: i }; }
+    fertig.push(k); L[i].n = r.n;
+  }
+  return { voll: -1 };
+}
+const zaehleZurueck = (env, K) => Promise.all(K.map((k) => env.DB.prepare("UPDATE zaehler SET n=n-1 WHERE k=? AND n>0").bind(k).run()));
 
 /* ---------------- Online-KI ---------------- */
 async function schreiben(request, env, client, origin) {
@@ -105,10 +123,13 @@ async function schreiben(request, env, client, origin) {
   const id = await licId(info);
   const month = new Date().toISOString().slice(0, 7);
   const quota = Number(info.t === "schule" ? env.QUOTA_SCHULE || 3000 : env.QUOTA || 300);
-  const kMonth = `m:${month}:${id}`, kMin = `r:${Math.floor(Date.now() / 60000)}:${id}`;
-  const [used, perMin] = await Promise.all([env.KV.get(kMonth), env.KV.get(kMin)]);
-  if (Number(perMin || 0) >= PER_MINUTE) return json({ fehler: "Zu viele Aufträge in kurzer Zeit – bitte kurz warten." }, 429, origin);
-  if (Number(used || 0) >= quota) return json({ fehler: `Monatskontingent von ${quota} Online-Aufträgen aufgebraucht. Die lokale KI funktioniert weiterhin.` }, 429, origin);
+  if (!env.DB) return json({ fehler: "Die Online-KI ist noch nicht eingerichtet (Datenbank fehlt)." }, 503, origin);
+  const tag = day(0), jeTag = Number(info.t === "schule" ? env.QUOTA_TAG_SCHULE || PRO_TAG_SCHULE : env.QUOTA_TAG || PRO_TAG);
+  /* Vor dem Aufruf zählen: So kostet auch eine Endlosschleife oder ein Angriff höchstens die Tagesgrenze */
+  const Z = [[`r:${Math.floor(Date.now() / 60000)}:${id}`, PER_MINUTE, 120000], [`t:${tag}:${id}`, jeTag, 2 * 86400000], [`m:${month}:${id}`, quota, 40 * 86400000], [`a:${tag}`, Number(env.QUOTA_ALLE || ALLE_TAG), 2 * 86400000]];
+  const z = await zaehleHoch(env, Z);
+  if (z.voll >= 0) return json({ fehler: ["Zu viele Aufträge in kurzer Zeit – bitte kurz warten.", `Für heute sind ${jeTag} Online-Aufträge aufgebraucht. Morgen geht es weiter, die lokale KI funktioniert auch jetzt.`, `Monatskontingent von ${quota} Online-Aufträgen aufgebraucht. Die lokale KI funktioniert weiterhin.`, "Die Online-KI ist für heute ausgelastet. Die lokale KI funktioniert weiterhin."][z.voll] }, 429, origin);
+  const zurueck = () => zaehleZurueck(env, Z.slice(1).map((x) => x[0]));   // misslungene Aufträge zählen nicht (die Minutengrenze schon)
 
   try {
     const response = await client.messages.create({
@@ -120,12 +141,9 @@ async function schreiben(request, env, client, origin) {
     });
     if (response.stop_reason === "refusal") return json({ fehler: "Die KI hat diesen Auftrag abgelehnt." }, 422, origin);
     const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-    await Promise.all([
-      env.KV.put(kMonth, String(Number(used || 0) + 1), { expirationTtl: 40 * 86400 }),
-      env.KV.put(kMin, String(Number(perMin || 0) + 1), { expirationTtl: 120 }),
-    ]);
-    return json({ text, rest: quota - Number(used || 0) - 1, gekuerzt: response.stop_reason === "max_tokens" }, 200, origin);
+    return json({ text, rest: Math.min(quota - Z[2].n, jeTag - Z[1].n), gekuerzt: response.stop_reason === "max_tokens" }, 200, origin);
   } catch (error) {
+    await zurueck().catch(() => {});
     if (error instanceof Anthropic.RateLimitError) return json({ fehler: "Die Online-KI ist gerade ausgelastet – bitte gleich nochmal." }, 503, origin);
     if (error instanceof Anthropic.AuthenticationError) return json({ fehler: "Der Server ist falsch eingerichtet (API-Schlüssel)." }, 500, origin);
     if (error instanceof Anthropic.APIError) return json({ fehler: `KI-Fehler (${error.status}).` }, 502, origin);
@@ -169,6 +187,7 @@ async function sync(request, env, origin, path, m) {
 /* ---------------- Anonyme Statistik ---------------- */
 const day = (d = 0) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
 async function zaehlen(request, env, origin) {
+  if (env.LIMIT && !(await env.LIMIT.limit({ key: "zaehlen|" + (request.headers.get("CF-Connecting-IP") || "?") })).success) return json({ ok: false }, 200, origin);   // niemand soll die Statistik fluten
   let b;
   try { b = await request.json(); } catch { return json({ fehler: "Ungültige Anfrage." }, 400, origin); }
   const tag = String(b.tag || "");
@@ -207,5 +226,5 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     return handle(request, env, client);
   },
-  async scheduled(_, env) { if (env.DB) { await aufraeumen(env.DB); await tauschAufraeumen(env.DB); await gruppenAufraeumen(env); } },   // Liegengebliebenes löschen
+  async scheduled(_, env) { if (env.DB) { await aufraeumen(env.DB); await tauschAufraeumen(env.DB); await gruppenAufraeumen(env); await env.DB.prepare("DELETE FROM zaehler WHERE bis<?").bind(Date.now()).run(); } },   // Liegengebliebenes löschen
 };

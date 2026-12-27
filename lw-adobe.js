@@ -56,7 +56,7 @@ async function lwFitFrame(){const e=sel()[0];if(e?.t!=='img'||!e.src)return toas
 async function lwPNG(){stopEdit();busy(true,'Seiten werden als Bilder gerendert …');try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');const z=zoom;selIds.clear();zoom=1;render();$$('.mg,.cg,.pn,.ovf,.lnk').forEach(n=>n.style.visibility='hidden');$$('.fr.text,.fr.imgph').forEach(n=>n.style.outline='none');
     const imgs=[];for(const pg of $$('#pages .page')){const c=await html2canvas(pg,{scale:2,backgroundColor:'#ffffff',useCORS:true});imgs.push(await new Promise(r=>c.toBlob(r,'image/png')))}zoom=z;render();
     if(imgs.length===1)download(imgs[0],fileName+'.png');else{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const zip=new JSZip();imgs.forEach((b,i)=>zip.file(`${fileName}-Seite-${String(i+1).padStart(2,'0')}.png`,b));download(await zip.generateAsync({type:'blob'}),fileName+'-PNG.zip')}toast('Export fertig')}
-  catch(e){toast(e.message||'Export fehlgeschlagen')}finally{busy(false)}}
+  catch(e){toast(WKKlar(e)||'Export fehlgeschlagen')}finally{busy(false)}}
 /* ---------- Menüs ergänzen ---------- */
 (()=>{const orig=_menusFn,add=(M,name,items,before='Hilfe')=>{let m=M.find(x=>x[0]===name);if(!m){m=[name,[]];const i=M.findIndex(x=>x[0]===before);M.splice(i<0?M.length:i,0,m)}else m[1].push('-');m[1].push(...items)};
   _menusFn=()=>{const M=orig();add(M,'Datei',[['Seiten als PNG exportieren…',lwPNG],['Preflight…',lwPreflight,'Strg+Alt+Umschalt+F']]);add(M,'Bearbeiten',[['Suchen/Ersetzen…',lwFind,'Strg+F']]);

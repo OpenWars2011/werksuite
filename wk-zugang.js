@@ -93,7 +93,7 @@ async function startDict(){if(dict)return stopDict();const mode=S.diktat==='loka
       try{const buf=await new Blob(chunks).arrayBuffer(),ac=new(window.AudioContext||window.webkitAudioContext)({sampleRate:16000}),au=await ac.decodeAudioData(buf);ac.close();
         if(!window.WerkKI)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='wk-ki.js?v=2';s.onload=res;s.onerror=()=>rej(new Error('wk-ki.js'));document.head.append(s)});
         const seg=await WerkKI.transcribe(au.getChannelData(0),{lang:isEN()?'english':'german',model:'schnell'});WerkKI.hide?.();insertText(seg.map(s=>s.text).join(' '));live('')}
-      catch(e){WerkKI?.hide?.();live('');toast(T('Erkennung fehlgeschlagen: ','Recognition failed: ')+e.message,4000)}};
+      catch(e){WerkKI?.hide?.();live('');toast(T('Erkennung fehlgeschlagen: ','Recognition failed: ')+WKKlar(e),4000)}};
     mr.start();upd()}catch(e){dict=null;toast(T('Mikrofon nicht verfügbar.','Microphone not available.'));upd()}}
 function stopDict(){if(!dict)return;if(dict.mode==='browser'){dict.on=false;try{dict.r.stop()}catch(e){}dict=null;live('')}else dict.mr.stop();upd()}
 

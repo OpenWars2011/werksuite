@@ -1,5 +1,5 @@
 /* PixelWerk – Menüs, Bedienfelder, Reparatur & Verflüssigen, Tastenkürzel */
-const BLENDS=[['source-over','Normal'],['multiply','Multiplizieren'],['screen','Negativ multiplizieren'],['overlay','Ineinanderkopieren'],['darken','Abdunkeln'],['lighten','Aufhellen'],['color-dodge','Farbig abwedeln'],['color-burn','Farbig nachbelichten'],['soft-light','Weiches Licht'],['hard-light','Hartes Licht'],['difference','Differenz'],['exclusion','Ausschluss'],['hue','Farbton'],['saturation','Sättigung'],['color','Farbe'],['luminosity','Luminanz']];
+const BLENDS=[['source-over','Normal'],['multiply','Multiplizieren'],['screen','Negativ multiplizieren'],['overlay','Ineinanderkopieren'],['darken','Abdunkeln'],['lighten','Aufhellen'],['color-dodge','Farbig abwedeln'],['color-burn','Farbig nachbelichten'],['lighter','Linear abwedeln (Addieren)'],['soft-light','Weiches Licht'],['hard-light','Hartes Licht'],['difference','Differenz'],['exclusion','Ausschluss'],['hue','Farbton'],['saturation','Sättigung'],['color','Farbe'],['luminosity','Luminanz']];
 const opts=a=>a.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
 
 /* ---------- Letzter Filter & Verblassen ---------- */

@@ -108,7 +108,9 @@ hinein, solange Links, Websites oder Formulare online sind, und lösche verboten
 
 | Adresse | Zweck |
 |---|---|
-| `POST /schreiben` | Online-KI (Pro): Kontingent pro Lizenz, 10 pro Minute |
+| `POST /schreiben` | Online-KI (Pro): Kontingent pro Lizenz (10 pro Minute, 60 pro Tag, 300 pro Monat) und eine Tagesgrenze für alle zusammen (`QUOTA_ALLE`), damit die Kosten nie davonlaufen |
+| `POST /rueckmeldung` | Fehler, Idee oder Lob aus den Apps, gelesen wird in `verwaltung.html` |
+| `GET /status` | Was eingerichtet ist, plus der Hinweis für alle aus `verwaltung.html` |
 | `GET/PUT/DELETE /sync` | Cloud-Sync (Pro): eine verschlüsselte Sicherung pro Lizenz, höchstens 20 MB, höchstens 1× pro Minute |
 | `POST /zaehlen` | anonyme Statistik, höchstens eine Meldung pro Gerät und Tag |
 | `/teilen` | verschlüsselte Dokumente als Link, höchstens 10 MB, 1 bis 365 Tage |

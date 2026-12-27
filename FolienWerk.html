@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de"><head><script src="wk-idbfix.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FolienWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
+<html lang="de"><head><script src="wk-freund.js?v=1"></script><script src="wk-idbfix.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FolienWerk</title><link rel="stylesheet" href="wk-base.css?v=2">
 <style>
 #thumbs{width:200px;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:10px}
-.th{display:flex;gap:6px;align-items:flex-start;cursor:pointer}.th .n{width:16px;color:var(--muted);font-size:11px;text-align:right}.th .box{flex:1;aspect-ratio:16/9;border:2px solid transparent;border-radius:4px;overflow:hidden;position:relative;background:#fff}.th.on .box{border-color:var(--acc)}.th .box .stage{transform-origin:0 0;pointer-events:none}
+.th{display:flex;gap:6px;align-items:flex-start;cursor:pointer}.th .n{width:16px;color:var(--muted);font-size:11px;text-align:right}.th .box{flex:1;aspect-ratio:var(--fv,16/9);border:2px solid transparent;border-radius:4px;overflow:hidden;position:relative;background:#fff}.th.on .box{border-color:var(--acc)}.th .box .stage{transform-origin:0 0;pointer-events:none}
 #center{flex:1;display:flex;flex-direction:column;min-width:0}#work{flex:1;position:relative;overflow:hidden;background:#3a3a40}#notes{height:70px;border-top:1px solid var(--line);background:var(--panel);display:flex}#notes textarea{flex:1;border:0;border-radius:0;resize:none;background:var(--panel)}
-.stage{position:absolute;width:960px;height:540px;background:#fff;overflow:hidden;transform-origin:0 0;box-shadow:0 6px 30px #0008}
-.el{position:absolute;box-sizing:border-box}.el svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.el .tx{position:absolute;inset:0;padding:6px 10px;outline:none;display:flex;flex-direction:column;overflow:hidden;word-wrap:break-word}.el .tx>div{width:100%}.el img{width:100%;height:100%;object-fit:cover;display:block}
+.stage{position:absolute;width:var(--fw,960px);height:540px;background:#fff;overflow:hidden;transform-origin:0 0;box-shadow:0 6px 30px #0008}
+.el{position:absolute;box-sizing:border-box}.el svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.el .tx{position:absolute;inset:0;padding:6px 10px;outline:none;display:flex;flex-direction:column;word-wrap:break-word}.el .tx>div{width:100%}.el img{width:100%;height:100%;object-fit:cover;display:block}
 .el .tx ul,.el .tx ol{margin:0;padding-left:1.2em}.el.ph .tx:empty:before{content:attr(data-ph);color:#999}
 #selBox{position:absolute;border:1px solid #6d4dff;pointer-events:none;z-index:20}#selBox .h{position:absolute;width:9px;height:9px;background:#fff;border:1px solid #6d4dff;pointer-events:auto}#selBox .rot{border-radius:50%;left:calc(50% - 5px);top:-26px;cursor:grab}
 #props{width:250px;border-left:1px solid var(--line)}.sec{padding:8px 10px;border-bottom:1px solid #1a1a1e}.sec h5{margin:0 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -21,15 +21,15 @@
 </div>
 <div id="printArea" class="hidden"></div>
 <script src="wk-base.js?v=2"></script>
-<script src="fo-app.js?v=3"></script><script src="fo-ui.js?v=2"></script>
-<script src="fo-plus.js?v=9"></script><script src="fo-pptx.js?v=2"></script>
+<script src="fo-app.js?v=4"></script><script src="fo-ui.js?v=3"></script>
+<script src="fo-plus.js?v=10"></script><script src="fo-pptx.js?v=3"></script>
 <script src="wk-ki.js?v=2"></script>
-<script src="wk-schreiben.js?v=4"></script>
-<script src="wk-team.js?v=2"></script>
-<script src="wk-versionen.js?v=4"></script>
+<script src="wk-schreiben.js?v=5"></script>
+<script src="wk-team.js?v=3"></script>
+<script src="wk-versionen.js?v=5"></script>
 <script src="wk-vorlagen.js?v=2"></script>
-<script src="wk-pro.js?v=11"></script><script src="wk-werbung.js?v=5"></script><script src="wk-abgabe.js?v=1"></script><script src="wk-ribbon.js?v=2"></script>
-<script src="wk-i18n-en.js?v=9"></script><script src="wk-i18n.js?v=3"></script><script src="wk-version.js"></script><script src="wk-update.js?v=1"></script><script src="wk-oeffnen.js?v=6"></script><script src="wk-zugang.js?v=1"></script><script src="wk-statistik.js?v=2"></script><script src="wk-bibliothek.js?v=2"></script>
-<script src="wk-teilen.js?v=4"></script><script src="wk-plus.js?v=11"></script><script src="wk-worte.js?v=1"></script><script src="wk-mobil.js?v=2"></script>
+<script src="wk-pro.js?v=12"></script><script src="wk-werbung.js?v=5"></script><script src="wk-abgabe.js?v=1"></script><script src="wk-ribbon.js?v=2"></script>
+<script src="wk-i18n-en.js?v=10"></script><script src="wk-i18n.js?v=3"></script><script src="wk-version.js"></script><script src="wk-update.js?v=1"></script><script src="wk-oeffnen.js?v=6"></script><script src="wk-zugang.js?v=2"></script><script src="wk-statistik.js?v=2"></script><script src="wk-bibliothek.js?v=3"></script>
+<script src="wk-teilen.js?v=5"></script><script src="wk-plus.js?v=12"></script><script src="wk-worte.js?v=1"></script><script src="wk-mobil.js?v=2"></script>
 <script src="wk-tour.js?v=1"></script>
 </body></html>
