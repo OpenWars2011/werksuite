@@ -143,10 +143,11 @@ export async function extra(request, env, origin, url, path, m, c) {
     if (m === "GET" && seg.length === 1) return ok({ vorlagen: JSON.parse((await KV.get("galerie")) || "[]") });
     if (m === "GET" && okId(seg[1])) { const v = await KV.get("vorl:" + seg[1]); return v ? ok(JSON.parse(v)) : bad("Diese Vorlage gibt es nicht mehr.", 404); }
     if (m === "POST" && seg.length === 1) {
-      const p = await pro("Vorlagen einreichen"); if (p.err) return p.err;
       if (await zuViel("galerie")) return bad("Bitte kurz warten.", 429);
-      const b = await body(VORLAGE_MAX); if (!b) return bad(b === null ? "Die Vorlage ist zu gross (höchstens 2 MB)." : "Ungültige Vorlage.", b === null ? 413 : 400);
-      if (!GALERIE_APPS.includes(b.app) || !clip(b.name, 60) || b.daten == null) return bad("Name oder Inhalt fehlt.");
+      const b = await body(VORLAGE_MAX); if (b?.app !== "Werkzeug") { const p = await pro("Vorlagen einreichen"); if (p.err) return p.err; }
+      if (!b) return bad(b === null ? "Die Vorlage ist zu gross (höchstens 2 MB)." : "Ungültige Vorlage.", b === null ? 413 : 400);
+      if (b.app === "Werkzeug" && (typeof b.daten !== "object" || JSON.stringify(b.daten || 0).length > 40000 || String(b.bild || "").length > 60000)) return bad("Dieses Werkzeug ist zu gross.", 413);
+      if (![...GALERIE_APPS, "Werkzeug"].includes(b.app) || !clip(b.name, 60) || b.daten == null) return bad("Name oder Inhalt fehlt.");
       if (b.bild && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.bild)) return bad("Ungültiges Vorschaubild.");
       const off = await KV.list({ prefix: "vneu:", limit: 100 }); if (off.keys.length >= 100) return bad("Gerade warten sehr viele Vorlagen auf Prüfung. Bitte später nochmal.", 429);
       const id = rid(); await KV.put("vneu:" + id, JSON.stringify({ id, app: b.app, name: clip(b.name, 60), beschr: clip(b.beschr, 160), autor: clip(b.autor, 40), bild: b.bild || "", daten: b.daten, t: Date.now() }), { expirationTtl: 60 * DAY });

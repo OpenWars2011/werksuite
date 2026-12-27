@@ -34,4 +34,4 @@ function melden(art,id,link){mid('<h2>Inhalt melden</h2><p>Was ist nicht in Ordn
 $('#meld').onclick=e=>{e.preventDefault();const [id]=H.split('.');if(id)melden('teilen',id,location.href)};
 const mm=/^melden=(seite|formular|galerie|spiel):([a-z0-9-]{3,40})$/.exec(H);if(mm){$('#n').firstChild.nodeValue='Inhalt melden';$('#meld').hidden=true;melden(mm[1],mm[2],'')}else if(H)los();else mid('<h2>Kein Dokument</h2><p>In diesem Link fehlt der hintere Teil.</p>');
 addEventListener('hashchange',()=>location.reload());
-</script><script src="wk-i18n-en.js?v=10"></script><script src="wk-i18n.js?v=3"></script></body></html>
+</script><script src="wk-i18n-en.js?v=11"></script><script src="wk-i18n.js?v=3"></script></body></html>

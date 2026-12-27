@@ -56,7 +56,7 @@ function drawClip(x,c,t,alpha=1,o={}){const W=x.canvas.width,H=x.canvas.height,k
   if(c.kind==='title'){}else if(!m)return;else if(m.type==='video'){const p=pool.get(c.id)||elFor(c);if(!p||p.el.readyState<2)return;src=p.el;sw=m.w;sh=m.h}else if(m.type==='image'){if(!m.img)return;src=m.img;sw=m.w;sh=m.h}
   if(lay.width!==W||lay.height!==H){lay.width=W;lay.height=H}else lx.clearRect(0,0,W,H);
   const flip=c.fx.find(e=>e.t==='flip'&&!e.off),crop=c.fx.find(e=>e.t==='crop'&&!e.off),sc=P('scale')/100*(o.sc||1);
-  lx.save();lx.translate(W/2+P('x')*k+(o.dx||0),H/2+P('y')*k+(o.dy||0));lx.rotate(P('rot')*Math.PI/180);lx.scale(sc*(flip&&flip.p.h?-1:1),sc*(flip&&flip.p.v?-1:1));lx.filter=filterStr(c,k);
+  lx.save();lx.translate(W/2+P('x')*k+(o.dx||0),H/2+P('y')*k+(o.dy||0));lx.rotate(P('rot')*Math.PI/180);if(c.stab&&window.vwStab)vwStab(lx,c,t,k);lx.scale(sc*(flip&&flip.p.h?-1:1),sc*(flip&&flip.p.v?-1:1));lx.filter=filterStr(c,k);
   if(c.kind==='title')drawTitle(lx,c,W,H,lt,k);
   else{const f=Math.min(W/sw,H/sh),dw=sw*f,dh=sh*f;if(crop){const q=crop.p;lx.beginPath();lx.rect(-dw/2+dw*q.l/100,-dh/2+dh*q.t/100,dw*(1-(q.l+q.r)/100),dh*(1-(q.t+q.b)/100));lx.clip()}
     if(src)lx.drawImage(src,-dw/2,-dh/2,dw,dh);else{lx.translate(-dw/2,-dh/2);drawSynthetic(lx,m,dw,dh,srcT(c,t))}}

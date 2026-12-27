@@ -19,10 +19,10 @@ const fmtExp=e=>e?e>=1?e+' s':'1/'+Math.round(1/e)+' s':'';
 
 /* ---------- Katalog (IndexedDB) ---------- */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('fotowerk',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-const rec=p=>({id:p.id,name:p.name,blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,exif:p.exif,rating:p.rating,flag:p.flag,label:p.label,s:p.s,kw:p.kw,quick:p.quick,added:p.added,size:p.size});
+const rec=p=>({id:p.id,name:p.name,von:p.von,snaps:p.snaps,blob:p.von&&byId(p.von)?null:p.blob,thumb:p.thumb,w:p.w,h:p.h,exif:p.exif,rating:p.rating,flag:p.flag,label:p.label,s:p.s,kw:p.kw,quick:p.quick,added:p.added,size:p.size});
 const dirtySet=new Set();let saveT;function save(p){if(p)dirtySet.add(p.id);clearTimeout(saveT);saveT=setTimeout(async()=>{try{const db=await idb(),st=db.transaction('photos','readwrite').objectStore('photos');for(const id of dirtySet){const q=byId(id);if(q)st.put(rec(q))}dirtySet.clear()}catch(e){}},600)}
-async function removeFromCatalog(ids){try{const db=await idb(),st=db.transaction('photos','readwrite').objectStore('photos');ids.forEach(id=>st.delete(id))}catch(e){}}
-async function loadCatalog(){try{const db=await idb(),all=await new Promise(r=>{const q=db.transaction('photos').objectStore('photos').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});photos=all.map(p=>({...p,url:URL.createObjectURL(p.blob)}));photos.forEach(p=>{p.s=Object.assign(defSettings(),p.s||{})})}catch(e){}}
+async function removeFromCatalog(ids){try{const db=await idb(),st=db.transaction('photos','readwrite').objectStore('photos');ids.forEach(id=>st.delete(id));photos.forEach(p=>{if(p.von&&ids.includes(p.von)){p.von=null;save(p)}})}catch(e){}}
+async function loadCatalog(){try{const db=await idb(),all=await new Promise(r=>{const q=db.transaction('photos').objectStore('photos').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});all.forEach(p=>{if(!p.blob&&p.von)p.blob=all.find(q=>q.id===p.von)?.blob});photos=all.filter(p=>p.blob).map(p=>({...p,url:URL.createObjectURL(p.blob)}));photos.forEach(p=>{p.s=Object.assign(defSettings(),p.s||{})})}catch(e){}}
 
 /* ---------- Import ---------- */
 async function importFiles(files){files=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));if(!files.length)return toast('Keine Bilddateien gefunden.');lastImport=[];
