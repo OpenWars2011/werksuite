@@ -35,3 +35,11 @@ database_id = "f627b0c3-5b5f-47f2-9e3b-928317216ec4"
 # Alle 15 Minuten liegen gebliebene Handy-Scans löschen
 [triggers]
 crons = ["*/15 * * * *"]
+
+# Schule: Sofortmeldungen und Vermittlung von Videoanrufen (ein Objekt je Schule, speichert nichts)
+[[durable_objects.bindings]]
+name = "KLINGEL"
+class_name = "Klingel"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Klingel"]

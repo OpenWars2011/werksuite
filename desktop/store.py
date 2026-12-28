@@ -41,7 +41,7 @@ M = '''<?xml version="1.0" encoding="utf-8"?>
 </Package>
 ''' % '\n'.join(L)
 V = json.load(open(os.path.join(HIER, 'package.json'), encoding='utf-8'))['version'] + '.0'
-for a, b in {'identityName': K['name'], 'arch': 'x64', 'publisher': K['herausgeber'], 'version': V, 'displayName': K['titel'], 'publisherDisplayName': K['anzeigename'], 'description': '22 Programme für Bild, Text, Tabellen, Folien, PDF, Video, Ton und Programmieren.'}.items(): M = M.replace('${%s}' % a, escape(b, {'"': '&quot;'}))
+for a, b in {'identityName': K['name'], 'arch': 'x64', 'publisher': K['herausgeber'], 'version': V, 'displayName': K['titel'], 'publisherDisplayName': K['anzeigename'], 'description': '24 Programme für Bild, Text, Tabellen, Folien, PDF, Video, Ton und Programmieren.'}.items(): M = M.replace('${%s}' % a, escape(b, {'"': '&quot;'}))
 if '${' in M: raise SystemExit('Platzhalter offen')
 open(os.path.join(PAKET, 'AppxManifest.xml'), 'w', encoding='utf-8').write(M)
 Q = os.path.join(HIER, 'dist', 'win-unpacked')

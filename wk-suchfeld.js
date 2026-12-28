@@ -1,7 +1,7 @@
 /* WerkSuite – „Sag, was du willst“: Suchfeld für Startseite und „Meine WerkSuite“. <div data-suchfeld></div> genügt; die Ziele (wk-befehle.js) werden erst beim ersten Klick geladen. */
 (()=>{
 const en=()=>window.WerkI18n?WerkI18n.lang()==='en':(localStorage.getItem('wk-lang')||'de')==='en',T=(d,e)=>en()?e:d,X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let P;const laden=()=>window.WKBefehle?Promise.resolve():P||(P=new Promise((r,j)=>{const s=document.createElement('script');s.src='wk-befehle.js?v=3';s.onload=r;s.onerror=()=>{P=null;j()};document.head.append(s)}));
+let P;const laden=()=>window.WKBefehle?Promise.resolve():P||(P=new Promise((r,j)=>{const s=document.createElement('script');s.src='wk-befehle.js?v=4';s.onload=r;s.onerror=()=>{P=null;j()};document.head.append(s)}));
 function bau(H){H.classList.add('wsf','ws-noi18n');const B=[['Hintergrund entfernen','Remove background'],['JPG zu PDF','JPG to PDF'],['Video schneiden','Cut a video'],['PDF unterschreiben','Sign a PDF']];
   H.innerHTML=`<div class="wsf-b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="wsfL" aria-label="${T('Was willst du machen?','What do you want to do?')}" placeholder="${T('Was willst du machen?','What do you want to do?')}" autocomplete="off" spellcheck="false" enterkeyhint="go"><div class="wsf-l" id="wsfL" role="listbox" hidden></div></div><p class="wsf-t">${T('Zum Beispiel:','For example:')} ${B.map(b=>`<button type="button">${T(...b)}</button>`).join('')}</p>`;
   const I=H.querySelector('input'),L=H.querySelector('.wsf-l');let R=[],s=0,lauf=0;

@@ -20,7 +20,7 @@ TEXT = {'PixelWerk': ('Bilder bearbeiten', 'Edit images'), 'PDFWerk': ('PDF bear
  'FolienWerk': ('Präsentationen', 'Presentations'), 'KlangWerk': ('Ton und Podcasts', 'Audio and podcasts'), 'LayoutWerk': ('Hefte und Flyer', 'Booklets and flyers'), 'ProtoWerk': ('Apps entwerfen', 'Design apps'),
  'TrickWerk': ('Trickfilme', 'Cartoons'), 'CADWerk': ('Technisch zeichnen', 'Technical drawing'), 'MaterialWerk': ('3D-Materialien', '3D materials'), 'TexturWerk': ('3D-Modelle bemalen', 'Paint 3D models'),
  'FormularWerk': ('Umfragen und Formulare', 'Forms and surveys'), 'AufnahmeWerk': ('Bildschirm aufnehmen', 'Record the screen'), 'KartenWerk': ('Mindmaps und Diagramme', 'Mind maps and diagrams'), 'CodeWerk': ('Programmieren', 'Coding'),
- 'SpielWerk': ('Spiele bauen', 'Build games'), 'MailWerk': ('Wegwerf-Adressen', 'Throwaway addresses')}
+ 'SpielWerk': ('Spiele bauen', 'Build games'), 'TeamWerk': ('Klassen und Chat', 'Classes and chat'), 'PostWerk': ('Schulmail und Kalender', 'School mail and calendar'), 'MailWerk': ('Wegwerf-Adressen', 'Throwaway addresses')}
 
 if os.path.isdir(os.path.join(ROOT, '_build')):   # auf dem eigenen Computer: Liste frisch aus dem Installer-Skript
     sys.path.insert(0, os.path.join(ROOT, '_build')); import build_installer as B

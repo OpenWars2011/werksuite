@@ -14,6 +14,8 @@ import { aufraeumen } from "./scan.js";
 import { tauschAufraeumen } from "./tausch.js";
 import { gruppenAufraeumen } from "./gruppe.js";
 import { vorschauSeite } from "./vorschau.js";
+import { campusAufraeumen } from "./campus.js";
+export { Klingel } from "./klingel.js";
 
 const PUBLIC_KEY = { kty: "EC", x: "R80J1ykASOTMU4eMFWWTSh8Skkx6ldfZtPU-yt1F7ck", y: "P8B6TMG_F-04ZRv5zKRkzH1jVoCdI2ZUisJS0_OvSvw", crv: "P-256" };
 const MAX_INPUT = 12000;          // Zeichen pro KI-Auftrag
@@ -23,7 +25,7 @@ const PRO_TAG = 60, PRO_TAG_SCHULE = 600;   // KI-Aufträge pro Tag und Lizenz (
 const ALLE_TAG = 3000;            // KI-Aufträge pro Tag für alle zusammen (QUOTA_ALLE): Obergrenze für die Kosten, auch bei Fehlern oder Missbrauch
 const SYNC_MAX = 20 * 1024 * 1024; // grösste Sicherung (KV erlaubt 25 MiB pro Wert)
 const SYNC_PAUSE = 60 * 1000;     // höchstens ein Hochladen pro Minute
-const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "spiele", "familie", "scan", "schnell", "erweiterung", "senden", "gruppe", "meine", "schrift", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
+const APPS = ["index", "PixelWerk", "PDFWerk", "VideoWerk", "FotoWerk", "VektorWerk", "MotionWerk", "TextWerk", "TabellenWerk", "FolienWerk", "KlangWerk", "LayoutWerk", "ProtoWerk", "TrickWerk", "CADWerk", "MaterialWerk", "TexturWerk", "MailWerk", "FormularWerk", "AufnahmeWerk", "KartenWerk", "CodeWerk", "SpielWerk", "TeamWerk", "PostWerk", "spiele", "familie", "scan", "schnell", "erweiterung", "senden", "gruppe", "meine", "schrift", "dateien", "vorlagen", "umwandler", "lehrer", "schule", "ansehen", "formular"];
 
 const MINI = "tool-chain pdf-merge split-pdf compress-pdf sign-pdf organize-pdf rotate-pdf page-numbers watermark-pdf pdf-to-jpg jpg-to-pdf pdf-to-text compress-image crop-image blur-image heic-to-jpg webp-to-jpg png-to-jpg qr-code cut-mp3 video-to-mp3 video-to-gif voice-recorder word-counter csv-to-excel".split(" ").map((x) => "mini-" + x).concat("mini");   // Mini-Werkzeuge (werkzeuge/)
 
@@ -226,5 +228,5 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     return handle(request, env, client);
   },
-  async scheduled(_, env) { if (env.DB) { await aufraeumen(env.DB); await tauschAufraeumen(env.DB); await gruppenAufraeumen(env); await env.DB.prepare("DELETE FROM zaehler WHERE bis<?").bind(Date.now()).run(); } },   // Liegengebliebenes löschen
+  async scheduled(_, env) { if (env.DB) { await aufraeumen(env.DB); await tauschAufraeumen(env.DB); await gruppenAufraeumen(env); await campusAufraeumen(env); await env.DB.prepare("DELETE FROM zaehler WHERE bis<?").bind(Date.now()).run(); } },   // Liegengebliebenes löschen
 };

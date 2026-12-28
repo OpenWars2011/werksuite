@@ -1,5 +1,5 @@
 {
- "version": "3.0",
+ "version": "3.1",
  "apps": [
   "PixelWerk",
   "PDFWerk",
@@ -22,7 +22,9 @@
   "KartenWerk",
   "CodeWerk",
   "SpielWerk",
-  "MailWerk"
+  "MailWerk",
+  "TeamWerk",
+  "PostWerk"
  ],
  "dateien": [
   "index.html",
@@ -241,6 +243,16 @@
   "sp-bloecke.js",
   "sp-atelier-bilder.js",
   "sp-atelier.js",
-  "MailWerk.html"
+  "MailWerk.html",
+  "TeamWerk.html",
+  "ca.css",
+  "ca-kern.js",
+  "ca-team.js",
+  "ca-aufg.js",
+  "ca-anruf.js",
+  "ca-post.js",
+  "ca-kal.js",
+  "ca-admin.js",
+  "PostWerk.html"
  ]
 }

@@ -11,11 +11,13 @@
    /scan          Handy als Scanner, siehe scan.js
    /tausch        Dateien zwischen Handy und Computer, siehe tausch.js
    /gruppe        Gruppenarbeit, siehe gruppe.js
+   /campus        Schule: Konten, TeamWerk und PostWerk, siehe campus.js und klingel.js
    /empfehlen     Weiterempfehlen: 14 Tage Pro für Eingeladene, 30 Tage Pro für jede Person, die mitmacht (höchstens viermal) */
 import { familie } from "./familie.js";
 import { scan } from "./scan.js";
 import { tausch } from "./tausch.js";
 import { gruppe } from "./gruppe.js";
+import { campus } from "./campus.js";
 import { VORSCHAU_APPS, bildOk } from "./vorschau.js";
 import { spiele, spieleListe, spieleAktion } from "./spiele.js";
 const DAY = 86400, MB = 1048576;
@@ -249,6 +251,7 @@ export async function extra(request, env, origin, url, path, m, c) {
   if (seg[0] === "scan") return scan(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, token });
   if (seg[0] === "tausch") return tausch(env, { ok, bad, m, seg, body, zuViel, rid, okId });
   if (seg[0] === "gruppe") return gruppe(request, env, { ok, bad, m, seg, body, zuViel, rid, okId, cors: c.cors(origin) });
+  if (seg[0] === "campus") return campus(request, env, { ok, bad, m, seg, body, zuViel, sha, verifyLicense: c.verifyLicense, licId: c.licId, cors: c.cors(origin) });
   if (seg[0] === "familie") return familie(env, { ok, bad, m, seg, body, zuViel, sha, rid, okId, clip, signieren, abo, stripe, laufzeit, erstattet });
 
   /* ---------- Weiterempfehlen ---------- */

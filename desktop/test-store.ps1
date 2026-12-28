@@ -5,7 +5,7 @@ Add-AppxPackage -Register "$PSScriptRoot\dist\paket\AppxManifest.xml"
 $k = Get-Content "$PSScriptRoot\store.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $p = Get-AppxPackage -Name $k.name; if (-not $p) { throw 'Paket nicht installiert' }
 $ids = @((Get-AppxPackageManifest $p).Package.Applications.Application | ForEach-Object { $_.Id }); "Installiert: $($p.PackageFullName), $($ids.Count) Programme"
-if ($ids.Count -ne 23) { throw 'Es fehlen Programme' }
+if ($ids.Count -ne 25) { throw 'Es fehlen Programme' }
 $gut = $true
 foreach ($n in 'WerkSuite', 'PDFWerk', 'TextWerk', 'SpielWerk') {
   Start-Process explorer.exe "shell:AppsFolder\$($p.PackageFamilyName)!$n"; $da = $false

@@ -444,6 +444,12 @@
   CreateShortCut "$SMPROGRAMS\WerkSuite\MailWerk.lnk" "$INSTDIR\WerkSuite.exe" "--app=MailWerk" "$INSTDIR\resources\icons\MailWerk.ico" 0
   WinShell::SetLnkAUMI "$SMPROGRAMS\WerkSuite\MailWerk.lnk" "ch.werksuite.MailWerk"
   !insertmacro werkTisch "$DESKTOP" "MailWerk" "$INSTDIR\WerkSuite.exe" "$INSTDIR\resources\icons\MailWerk.ico"
+  CreateShortCut "$SMPROGRAMS\WerkSuite\TeamWerk.lnk" "$INSTDIR\WerkSuite.exe" "--app=TeamWerk" "$INSTDIR\resources\icons\TeamWerk.ico" 0
+  WinShell::SetLnkAUMI "$SMPROGRAMS\WerkSuite\TeamWerk.lnk" "ch.werksuite.TeamWerk"
+  !insertmacro werkTisch "$DESKTOP" "TeamWerk" "$INSTDIR\WerkSuite.exe" "$INSTDIR\resources\icons\TeamWerk.ico"
+  CreateShortCut "$SMPROGRAMS\WerkSuite\PostWerk.lnk" "$INSTDIR\WerkSuite.exe" "--app=PostWerk" "$INSTDIR\resources\icons\PostWerk.ico" 0
+  WinShell::SetLnkAUMI "$SMPROGRAMS\WerkSuite\PostWerk.lnk" "ch.werksuite.PostWerk"
+  !insertmacro werkTisch "$DESKTOP" "PostWerk" "$INSTDIR\WerkSuite.exe" "$INSTDIR\resources\icons\PostWerk.ico"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 !macroend
 !macro customUnInstall
@@ -669,6 +675,10 @@
   DeleteRegKey HKCU "Software\WerkSuite\SpielWerk"
   Delete "$SMPROGRAMS\WerkSuite\MailWerk.lnk"
   Delete "$DESKTOP\MailWerk.lnk"
+  Delete "$SMPROGRAMS\WerkSuite\TeamWerk.lnk"
+  Delete "$DESKTOP\TeamWerk.lnk"
+  Delete "$SMPROGRAMS\WerkSuite\PostWerk.lnk"
+  Delete "$DESKTOP\PostWerk.lnk"
   RMDir "$SMPROGRAMS\WerkSuite"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 !macroend
