@@ -21,7 +21,7 @@ try{
     try{await window.WKPRO?.ready}catch(e){}
     const en=!!(window.WerkI18n&&WerkI18n.lang&&WerkI18n.lang()==='en');
     localStorage.setItem('wk-stat',JSON.stringify({tag:today,rest:{}}));
-    send(server,{tag:today,apps:{[APP]:1},neu,en,pro:!!window.WKPRO?.pro,desktop:location.protocol==='file:'});
+    send(server,{tag:today,apps:{[APP]:1},neu,en,pro:!!window.WKPRO?.pro,desktop:/^(file|app):/.test(location.protocol)});
   };
   setTimeout(go,3000);
 }catch(e){}

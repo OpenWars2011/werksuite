@@ -1,0 +1,621 @@
+{
+  "name": "werksuite",
+  "productName": "WerkSuite",
+  "version": "3.0.0",
+  "description": "WerkSuite: Bild, Film, Ton, PDF, Text, Tabellen, Folien, Spiele und Code",
+  "author": "WerkSuite",
+  "homepage": "https://openwars2011.github.io/werksuite/",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win",
+    "mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "ch.werksuite.start",
+    "productName": "WerkSuite",
+    "copyright": "WerkSuite",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "klein-preload.js",
+      "wk-app.js",
+      "start.html",
+      "frage.html",
+      "waehler.html",
+      "app/**/*",
+      "!app/icons/*.icns",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "app/icons",
+        "to": "icons",
+        "filter": [
+          "*.ico"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": false,
+      "include": "installer.nsh",
+      "artifactName": "WerkSuite-Setup.exe",
+      "installerLanguages": [
+        "de_DE",
+        "en_US"
+      ],
+      "runAfterFinish": true,
+      "uninstallDisplayName": "WerkSuite",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "WerkSuite-Mac-${arch}.dmg",
+      "files": [
+        "app/icons/*.icns"
+      ],
+      "extendInfo": {
+        "NSCameraUsageDescription": "Für Aufnahmen mit der Kamera, zum Beispiel in AufnahmeWerk und VideoWerk.",
+        "NSMicrophoneUsageDescription": "Für Tonaufnahmen, zum Beispiel in KlangWerk und AufnahmeWerk.",
+        "NSScreenCaptureUsageDescription": "Damit AufnahmeWerk deinen Bildschirm aufnehmen kann."
+      },
+      "fileAssociations": [
+        {
+          "ext": [
+            "pxw"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns"
+        },
+        {
+          "ext": [
+            "psd"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "png"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "jpg"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "jpeg"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "webp"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "gif"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "bmp"
+          ],
+          "name": "PixelWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PixelWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "pdf"
+          ],
+          "name": "PDFWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/PDFWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "vwp"
+          ],
+          "name": "VideoWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VideoWerk.icns"
+        },
+        {
+          "ext": [
+            "mp4"
+          ],
+          "name": "VideoWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VideoWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "webm"
+          ],
+          "name": "VideoWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VideoWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "mov"
+          ],
+          "name": "VideoWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VideoWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "mkv"
+          ],
+          "name": "VideoWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VideoWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "vkw"
+          ],
+          "name": "VektorWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VektorWerk.icns"
+        },
+        {
+          "ext": [
+            "ai"
+          ],
+          "name": "VektorWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VektorWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "svg"
+          ],
+          "name": "VektorWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/VektorWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "mwproj"
+          ],
+          "name": "MotionWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/MotionWerk.icns"
+        },
+        {
+          "ext": [
+            "docx"
+          ],
+          "name": "TextWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TextWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "txt"
+          ],
+          "name": "TextWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TextWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "md"
+          ],
+          "name": "TextWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TextWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "xlsx"
+          ],
+          "name": "TabellenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TabellenWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "xlsm"
+          ],
+          "name": "TabellenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TabellenWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "xls"
+          ],
+          "name": "TabellenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TabellenWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "csv"
+          ],
+          "name": "TabellenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TabellenWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "ods"
+          ],
+          "name": "TabellenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TabellenWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "tsv"
+          ],
+          "name": "TabellenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TabellenWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "fwdeck"
+          ],
+          "name": "FolienWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/FolienWerk.icns"
+        },
+        {
+          "ext": [
+            "pptx"
+          ],
+          "name": "FolienWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/FolienWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "mp3"
+          ],
+          "name": "KlangWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/KlangWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "wav"
+          ],
+          "name": "KlangWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/KlangWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "ogg"
+          ],
+          "name": "KlangWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/KlangWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "m4a"
+          ],
+          "name": "KlangWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/KlangWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "flac"
+          ],
+          "name": "KlangWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/KlangWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "lwdoc"
+          ],
+          "name": "LayoutWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/LayoutWerk.icns"
+        },
+        {
+          "ext": [
+            "idml"
+          ],
+          "name": "LayoutWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/LayoutWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "pwdesign"
+          ],
+          "name": "ProtoWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/ProtoWerk.icns"
+        },
+        {
+          "ext": [
+            "twanim"
+          ],
+          "name": "TrickWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TrickWerk.icns"
+        },
+        {
+          "ext": [
+            "cwd"
+          ],
+          "name": "CADWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CADWerk.icns"
+        },
+        {
+          "ext": [
+            "dxf"
+          ],
+          "name": "CADWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CADWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "mwgraph"
+          ],
+          "name": "MaterialWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/MaterialWerk.icns"
+        },
+        {
+          "ext": [
+            "txwproj"
+          ],
+          "name": "TexturWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TexturWerk.icns"
+        },
+        {
+          "ext": [
+            "obj"
+          ],
+          "name": "TexturWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/TexturWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "karte"
+          ],
+          "name": "KartenWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/KartenWerk.icns"
+        },
+        {
+          "ext": [
+            "code"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns"
+        },
+        {
+          "ext": [
+            "py"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "html"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "js"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "css"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "json"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "ts"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "tsx"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "jsx"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "sql"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "ipynb"
+          ],
+          "name": "CodeWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/CodeWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "spiel"
+          ],
+          "name": "SpielWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/SpielWerk.icns"
+        },
+        {
+          "ext": [
+            "sb3"
+          ],
+          "name": "SpielWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/SpielWerk.icns",
+          "rank": "Alternate"
+        },
+        {
+          "ext": [
+            "sprite3"
+          ],
+          "name": "SpielWerk-Datei",
+          "role": "Editor",
+          "icon": "app/icons/SpielWerk.icns",
+          "rank": "Alternate"
+        }
+      ]
+    },
+    "dmg": {
+      "title": "WerkSuite"
+    },
+    "publish": null
+  }
+}

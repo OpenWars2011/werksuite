@@ -7,7 +7,7 @@
 .ab{border:2px dashed #4a4152;border-radius:14px;padding:26px 18px;text-align:center;margin-top:14px}.ab.zi{border-color:#b9a8ff;background:#1f1a2c}.tx{display:flex;gap:10px;margin-top:12px;align-items:stretch}textarea{flex:1;min-width:0;background:#17141a;color:inherit;border:1px solid #3a3340;border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;min-height:48px}
 .it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #2a252e}.it img,.it .ic{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#26212b;display:grid;place-items:center;font-size:12px;font-weight:700;color:#b9a8ff}.it b{display:block;overflow-wrap:anywhere;font-weight:600}.it small{color:#aca2ab}.it progress{width:100%;height:6px;accent-color:#7c5cff;display:block;margin-top:5px}.it .t{white-space:pre-wrap;overflow-wrap:anywhere;grid-column:1/3}.kn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}</style></head>
 <body><main class="ws-noi18n" id="m"></main>
-<script src="wk-freund.js?v=1"></script><script src="wk-pro.js?v=12"></script><script src="wk-teilen.js?v=5"></script><script src="wk-i18n-en.js?v=11"></script><script src="wk-i18n.js?v=3"></script><script src="wk-scan.js?v=3"></script>
+<script src="wk-freund.js?v=1"></script><script src="wk-pro.js?v=12"></script><script src="wk-teilen.js?v=6"></script><script src="wk-i18n-en.js?v=12"></script><script src="wk-i18n.js?v=3"></script><script src="wk-scan.js?v=3"></script>
 <script>
 (()=>{const{T,E,post,api,imp,unb64u}=WKScan,M=document.querySelector('#m'),$=s=>document.querySelector(s),enc=new TextEncoder(),dec=new TextDecoder(),STK=1300000,MAXD=100*1048576;
 const hs=/^#([a-z0-9]{20})\.([\w-]{43})$/.exec(location.hash),H=!!hs,ich=H?'b':'a',du=H?'a':'b';document.title=T('Dateien schicken','Send files')+' – WerkSuite';addEventListener('hashchange',()=>location.reload());
@@ -49,4 +49,4 @@ addEventListener('beforeunload',e=>{if(offen.size&&!tot)e.preventDefault()});add
 (async()=>{try{if(H){id=hs[1];K=await imp(unb64u(hs[2]));st(T('Verbinde …','Connecting …'));const r=await post(`/tausch/${id}/b/holen`,{bis:0});nr=r.ich||0;da=true;$('#ar').hidden=false}
  else{st(T('Einen Moment …','One moment …'));for(;;)try{id=(await post('/tausch',{})).id;break}catch(e){if(e.status!==429)throw e;await pause(6000)}const roh=crypto.getRandomValues(new Uint8Array(32));K=await imp(roh);const l=WKTeilen.base()+'senden.html#'+id+'.'+WKTeilen.b64u(roh);M.dataset.link=l;$('.qr').innerHTML=await WKTeilen.qr(l).catch(()=>`<a href="${E(l)}">Link</a>`)}
  hol(++lauf)}catch(e){ende(e.message);$('.qr').textContent='–'}})()})();
-</script><script src="wk-statistik.js?v=2"></script></body></html>
+</script><script src="wk-statistik.js?v=3"></script></body></html>

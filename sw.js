@@ -1,6 +1,6 @@
 /* WerkSuite â€“ Offline-UnterstÃ¼tzung */
-const CACHE='werksuite-v33';
-const APP=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
+const CACHE='werksuite-v34';
+const APP=['cw-mehr.js','sp-bloecke.js','sp-atelier-bilder.js','sp-atelier.js','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'PixelWerk.html','pw-filters.js','pw-layers.js','pw-ui.js','pw-extra.js',
  'PDFWerk.html','pdf-core.js','pdf-edit.js','pdf-tools.js','pdf-tools2.js','pdf-erase.js','pdf-menu.js','pdf-extra.js',
  'VideoWerk.html','vw-core.js','vw-render.js','vw-timeline.js','vw-panels.js','vw-menu.js','vw-extra.js',

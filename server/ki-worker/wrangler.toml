@@ -11,7 +11,7 @@ QUOTA_TAG = "60"
 QUOTA_TAG_SCHULE = "600"
 QUOTA_ALLE = "3000"
 QUOTA_SCHULE = "3000"
-ALLOWED_ORIGINS = "https://openwars2011.github.io,null"
+ALLOWED_ORIGINS = "https://openwars2011.github.io,null,app://werksuite"
 
 # KV-Speicher für die Zähler (Kontingent). ID nach "npx wrangler kv namespace create KV" hier eintragen.
 [[kv_namespaces]]

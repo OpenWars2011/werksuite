@@ -12,7 +12,7 @@ const vonErw=()=>new Promise((r,j)=>{const h=e=>{if(e.source!==window||e.origin!
 const APP=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
 const load=()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src='eingang.js?t='+Date.now();s.onload=()=>res(window.__wkOpen);s.onerror=()=>rej(new Error('eingang.js fehlt'));document.head.append(s)});
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',pdf:'application/pdf',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',csv:'text/csv',txt:'text/plain',md:'text/markdown',json:'application/json'};
-async function go(){if(wo==='uebergabe'){const f=await hole();if(f)oeffne(f);return}
+async function go(){if(window.wkApp&&wo==='oeffnen'){const d=await wkApp.datei();if(!d)return;const e=(d.name.split('.').pop()||'').toLowerCase();return oeffne(new File([d.daten],d.name,{type:MIME[e]||''}))}if(wo==='uebergabe'){const f=await hole();if(f)oeffne(f);return}
   let d;try{d=await(wo==='erweiterung'?vonErw():load())}catch(e){return}if(!d||!d.b64)return;d.name=String(d.name||'Datei');if(Date.now()-d.t>120000)return; /* alte Datei nicht nochmals öffnen */
   const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=(d.name.split('.').pop()||'').toLowerCase(),f=new File([u],d.name,{type:MIME[ext]||''});return oeffne(f)}
 function oeffne(f){const ext=(f.name.split('.').pop()||'').toLowerCase();

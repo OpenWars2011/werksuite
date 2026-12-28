@@ -426,7 +426,7 @@ print("Verschlüsselt: ", geheim)
 print("Entschlüsselt: ", verschluesseln(geheim, -3))
 `}}];
 /* ---------- Lektionen: k = Kurs, t = Titel, e = Erklärung, c = Startcode, p = Prüfung, h = Tipp ---------- */
-const CW_KURS={python:{n:'Python lernen',i:'🐍',l:[
+const CW_KURS={python:{art:'python',n:'Python lernen',i:'🐍',l:[
 {t:'Etwas ausgeben',e:'Mit <code>print()</code> schreibt dein Programm etwas in die Konsole. Text steht in Anführungszeichen.<br><br><b>Aufgabe:</b> Gib <code>Hallo Welt!</code> aus und in einer zweiten Zeile deinen Namen.',c:'print("Hallo")\n',o:o=>/Hallo Welt!/.test(o)&&o.trim().split('\n').length>=2,h:'print("Hallo Welt!") und darunter ein zweites print.'},
 {t:'Variablen',e:'Eine Variable merkt sich einen Wert: <code>alter = 15</code>. Mit <code>f"..."</code> setzt du sie in einen Text ein: <code>f"Ich bin {alter}"</code>.<br><br><b>Aufgabe:</b> Lege <code>breite = 8</code> und <code>hoehe = 5</code> an und gib <code>Fläche: 40</code> aus. Lass Python rechnen.',c:'breite = 8\n\n',o:(o,c)=>/Fläche:\s*40\b/.test(o)&&/\*/.test(c),h:'print(f"Fläche: {breite * hoehe}")'},
 {t:'Eingaben',e:'<code>input()</code> fragt nach einem Text. Für Zahlen brauchst du <code>int(input(...))</code>.<br><br><b>Aufgabe:</b> Frage nach einer Zahl und gib das Doppelte aus.',c:'zahl = input("Zahl: ")\nprint(zahl * 2)\n',o:(o,c)=>/int\(|float\(/.test(c)&&(m=>m&&+m[2]===2*+m[1])(/(-?\d+(?:\.\d+)?)\s*\n[^\d-]*(-?\d+(?:\.\d+)?)/.exec(o)),h:'Ohne int() klebt Python den Text zweimal aneinander: aus 4 wird 44.'},

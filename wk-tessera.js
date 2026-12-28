@@ -4,7 +4,7 @@
 (() => {
   const TESSERA = (localStorage.getItem('werksuite-tessera-url') || 'https://www.aktienkompass.app').replace(/\/+$/, '');
   const CLIENT = 'werksuite', KEY = 'werksuite-tessera', PEND = 'werksuite-tessera-pending';
-  if (location.protocol === 'file:') return;   // Rückleitung braucht eine Web-Adresse
+  if (/^(file|app):/.test(location.protocol)) return;   // Rückleitung braucht eine Web-Adresse
   const redirectUri = location.origin + location.pathname;
   const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const rnd = (n) => b64u(crypto.getRandomValues(new Uint8Array(n)));

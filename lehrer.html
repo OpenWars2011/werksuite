@@ -57,7 +57,7 @@ $('#mk').onclick=async()=>{const k=$('#key').value.trim().replace(/\s+/g,'');con
   const l=location.origin.startsWith('http')?location.href.replace(/[^/]*$/,''):'https://openwars2011.github.io/werksuite/';$('#link').value=l+'index.html#lizenz='+k;$('#link').style.display='block';$('#link').select();$('#km').innerHTML='<span class="ok">✓ '+(inf.t==='schule'?'Schullizenz':'Lizenz')+' für '+esc(inf.e||'')+(inf.x?' bis '+new Date(inf.x).toLocaleDateString('de-CH'):'')+'</span> – Link kopieren und an die Klasse schicken.'};
 addEventListener('beforeunload',e=>{if(peer){e.preventDefault();e.returnValue=''}});list();
 </script>
-<script src="wk-zugang.js?v=2"></script><script src="wk-statistik.js?v=2"></script>
-<script src="wk-i18n-en.js?v=11"></script><script src="wk-i18n.js?v=3"></script>
+<script src="wk-zugang.js?v=2"></script><script src="wk-statistik.js?v=3"></script>
+<script src="wk-i18n-en.js?v=12"></script><script src="wk-i18n.js?v=3"></script>
 </body>
 </html>
