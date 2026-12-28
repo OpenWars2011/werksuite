@@ -11,7 +11,10 @@ const CDN_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 const DE = () => !/^en/i.test(app.getLocale()) || einst.lang === 'de', T = (d, e) => (einst.lang ? einst.lang === 'de' : /^de/i.test(app.getLocale())) ? d : e;
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } }]);
-app.setName('WerkSuite'); if (WIN) app.setAppUserModelId('ch.werksuite.start');
+/* Aus dem Microsoft Store: Windows vergibt die Kennung selbst (Paketfamilie aus dem Ordnernamen Name_Version_Architektur__Hash) */
+const PFN = WIN && process.windowsStore ? ((m) => m && m[1] + '_' + m[2])(/\\WindowsApps\\([^_\\]+)_[^\\]*_([^_\\]+)\\/i.exec(process.execPath)) : null;
+const KENN = (n) => PFN ? PFN + '!' + n : 'ch.werksuite.' + (n === 'WerkSuite' ? 'start' : n);
+app.setName('WerkSuite'); if (WIN && !process.windowsStore) app.setAppUserModelId('ch.werksuite.start');
 
 /* ---------- Einstellungen: Fenstergrössen, Sprache ---------- */
 const EINST = () => path.join(app.getPath('userData'), 'fenster.json'); let einst = { f: {} }, et = 0;
@@ -64,7 +67,7 @@ function masse(werk) {
 }
 function kleide(w, werk) {
   if (w.isDestroyed()) return; w.werk = werk; if (!MAC) { try { w.setIcon(icon(werk)); } catch {} }
-  if (WIN) w.setAppDetails({ appId: 'ch.werksuite.' + (werk === 'WerkSuite' ? 'start' : werk), appIconPath: icon(werk), appIconIndex: 0, relaunchCommand: `"${process.execPath}"${app.isPackaged ? '' : ' "' + __dirname + '"'}${werk === 'WerkSuite' ? '' : ' --app=' + werk}`, relaunchDisplayName: werk });
+  if (WIN && process.windowsStore) { if (PFN) w.setAppDetails({ appId: KENN(werk) }); } else if (WIN) w.setAppDetails({ appId: KENN(werk), appIconPath: icon(werk), appIconIndex: 0, relaunchCommand: `"${process.execPath}"${app.isPackaged ? '' : ' "' + __dirname + '"'}${werk === 'WerkSuite' ? '' : ' --app=' + werk}`, relaunchDisplayName: werk });
 }
 function einrichten(w, werk) {
   const c = w.webContents, id = c.id; if (!eintrag.has(id)) eintrag.set(id, {}); kleide(w, werk);
@@ -126,6 +129,7 @@ ipcMain.handle('sprache', (e, l) => { if (vonUns(e) && (l === 'de' || l === 'en'
 ipcMain.handle('infos', (e) => (vonUns(e) ? { apps: APPS, version: app.getVersion(), mac: MAC, win: WIN } : null));
 ipcMain.handle('schreibtisch', (e, n) => {
   if (!vonUns(e) || !NAMEN.has(n)) return false;
+  if (PFN) return shell.writeShortcutLink(path.join(app.getPath('desktop'), n + '.lnk'), 'create', { target: path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), args: 'shell:AppsFolder\\' + KENN(n), icon: icon(n), iconIndex: 0, description: n });
   if (WIN) return shell.writeShortcutLink(path.join(app.getPath('desktop'), n + '.lnk'), 'create', { target: process.execPath, args: (app.isPackaged ? '' : `"${__dirname}" `) + '--app=' + n, icon: icon(n), iconIndex: 0, appUserModelId: 'ch.werksuite.' + n, description: n });
   if (MAC) return macStarter([n], app.getPath('desktop')); return false;
 });
@@ -170,7 +174,7 @@ function sitzung() {
 }
 function menue() {
   const neu = [{ label: T('Startfenster', 'Start window'), accelerator: 'Shift+CmdOrCtrl+N', click: () => oeffne('start.html') }, { type: 'separator' }, ...APPS.map((a) => ({ label: a.n, click: () => oeffne(a.n + '.html') }))];
-  if (WIN) app.setUserTasks([{ program: process.execPath, arguments: app.isPackaged ? '' : `"${__dirname}"`, iconPath: icon('WerkSuite'), iconIndex: 0, title: T('Alle Programme', 'All programs'), description: 'WerkSuite' }, ...['TextWerk', 'PDFWerk', 'PixelWerk', 'FolienWerk', 'TabellenWerk'].map((n) => ({ program: process.execPath, arguments: (app.isPackaged ? '' : `"${__dirname}" `) + '--app=' + n, iconPath: icon(n), iconIndex: 0, title: n, description: n }))]);
+  if (WIN && !process.windowsStore) app.setUserTasks([{ program: process.execPath, arguments: app.isPackaged ? '' : `"${__dirname}"`, iconPath: icon('WerkSuite'), iconIndex: 0, title: T('Alle Programme', 'All programs'), description: 'WerkSuite' }, ...['TextWerk', 'PDFWerk', 'PixelWerk', 'FolienWerk', 'TabellenWerk'].map((n) => ({ program: process.execPath, arguments: (app.isPackaged ? '' : `"${__dirname}" `) + '--app=' + n, iconPath: icon(n), iconIndex: 0, title: n, description: n }))]);
   if (!MAC) return Menu.setApplicationMenu(null);
   app.dock?.setMenu(Menu.buildFromTemplate(neu));
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { label: T('Programme', 'Programs'), submenu: [...neu, { type: 'separator' }, { label: T('Alle Programme ins Launchpad legen', 'Add all programs to Launchpad'), click: () => { const z = path.join(os.homedir(), 'Applications', 'WerkSuite'); const ok = macStarter(APPS.map((a) => a.n), z); dialog.showMessageBox({ message: ok ? T('Fertig. Du findest jetzt jedes Programm einzeln im Launchpad.', 'Done. Every program is now in Launchpad.') : T('Das hat nicht geklappt.', 'That did not work.') }); } }] }, { role: 'editMenu', label: T('Bearbeiten', 'Edit') }, { label: T('Darstellung', 'View'), submenu: [{ role: 'togglefullscreen' }] }, { role: 'windowMenu', label: T('Fenster', 'Window') }]));

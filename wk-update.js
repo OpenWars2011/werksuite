@@ -1,6 +1,6 @@
 /* WerkSuite – Update-Prüfung für die installierte Version (nur im installierten Programm, höchstens einmal pro Tag).
    Vergleicht wk-version.js (lokal) mit version.json auf der Website und zeigt bei neuer Version einen Hinweis mit Download. */
-(()=>{if(!/^(file|app):$/.test(location.protocol))return;const SITE='https://openwars2011.github.io/werksuite/';
+(()=>{if(!/^(file|app):$/.test(location.protocol)||window.wkApp?.store)return;const SITE='https://openwars2011.github.io/werksuite/';
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 async function check(force){const mine=window.WK_VERSION;if(!mine)return;const today=new Date().toDateString();if(!force&&localStorage.getItem('wk-upd-tag')===today)return;
   try{const r=await fetch(SITE+'version.json?t='+Date.now(),{cache:'no-store'});const v=await r.json();localStorage.setItem('wk-upd-tag',today);if(!newer(v.version,mine)||localStorage.getItem('wk-upd-skip')===v.version)return;show(v,mine)}catch(e){}}
