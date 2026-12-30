@@ -45,7 +45,7 @@ def bibliotheken(L):
     for f in L:
         if not f.endswith(('.js', '.html')): continue
         t = open(os.path.join(ROOT, f), encoding='utf-8').read()
-        U |= {u for u in re.findall(r'https://(?:cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)/[^"\'`\s)<>\\${}]+', t) if re.search(r'\.(js|css|wasm|mjs)$', u)}
+        U |= {u for u in re.findall(r'https://(?:cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)/[^"\'`\s)<>\\${}]+', t) if re.search(r'\.(js|css|wasm|mjs|woff2)$', u)}
     t = open(os.path.join(ROOT, 'cw-app.js'), encoding='utf-8').read(); CM = CDNJS + 'codemirror/5.65.18/'
     U |= {CM + m + '.min.js' for m in re.findall(r"'((?:mode|addon|keymap)/[\w/-]+)'", t)} | {CM + 'codemirror.min.js', CM + 'codemirror.min.css'}
     U |= {CDNJS + 'sql.js/1.13.0/sql-wasm.js', CDNJS + 'sql.js/1.13.0/sql-wasm.wasm', CDNJS + 'jshint/2.13.6/jshint.min.js'}

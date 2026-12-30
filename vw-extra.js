@@ -34,7 +34,7 @@ function flattenMc(){const c=selected().find(k=>k.kind==='mc');if(!c)return toas
 const revSrc=new Map();function revBuf(m){if(m._rev)return m._rev;const b=m.buf,r=ac().createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let ch=0;ch<b.numberOfChannels;ch++){const s=b.getChannelData(ch),d=r.getChannelData(ch);for(let i=0,n=s.length;i<n;i++)d[i]=s[n-1-i]}return m._rev=r}
 const revWant=(c,t)=>c.in+(c.dur-(t-c.start))*c.speed;
 function revSync(c,t,play){const m=mediaById(c.mid);if(!m)return;const act=t>=c.start&&t<cEnd(c);
-  if(isV(c.track)){if(!act)return;const p=elFor(c);if(!p)return;if(!p.el.paused)p.el.pause();const w=clamp(revWant(c,t),0,m.dur-.04);if(Math.abs(p.el.currentTime-w)>.5/seq.fps)p.el.currentTime=w;return}
+  if(isV(c.track)){if(!act)return;const p=elFor(c);if(!p)return;if(!p.el.paused)p.el.pause();const w=clamp(revWant(c,t),0,m.dur-.04);if(Math.abs(p.el.currentTime-w)>.5/seq.fps)p.el.currentTime=w+.003;return}
   const r=revSrc.get(c.id);if(!(play&&act&&m.buf)){if(r){try{r.src.stop()}catch(e){}revSrc.delete(c.id)}return}
   if(!r){const a=ac(),src=a.createBufferSource();src.buffer=revBuf(m);src.playbackRate.value=c.speed;const g=a.createGain(),ch=buildAfx(a,c.afx||[]);src.connect(g);g.connect(ch.inp);ch.out.connect(masterIn());src.start(0,Math.max(0,m.buf.duration-revWant(c,t)));revSrc.set(c.id,{src,g})}
   revSrc.get(c.id).g.gain.value=clipGain(c,t)}

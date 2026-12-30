@@ -33,7 +33,8 @@ function malPartikel(x,l,t){const p=l.partikel,lt=t-l.in+(p.vor||0),n1=Math.floo
 
 /* ---------- Zeichnen erweitern ---------- */
 const _dc=window.drawContent;
-function inhalt(x,l,t){if(l.partikel){malPartikel(x,l,t);return}const r=l.rep;if(!r?.on)return _dc(x,l,t);const n=clamp(r.n|0,1,200),an=r.an?clamp((t-l.in)/r.an,0,1):1;for(let j=0;j<n;j++){const i=r.umg?j:n-1-j,u=an>=1?1:clamp(an*n-i,0,1);if(u<=0)continue;x.save();const e=EASE.out(u);if(r.rad){x.rotate(i*r.r*gr);x.translate(0,-r.rad)}else{for(let q=0;q<i;q++){x.translate(r.x,r.y);x.rotate(r.r*gr);x.scale(r.s/100,r.s/100)}}if(an<1)x.scale(e,e);if(r.o<100)x.globalAlpha*=Math.pow(r.o/100,i);_dc(x,l,r.zeit?t-i*r.zeit:t);x.restore()}}
+function inhalt(x,l,t){if(l.nad?.length&&window.MWNeu?.biege(x,l,t,inhalt0))return;return inhalt0(x,l,t)}
+function inhalt0(x,l,t){if(l.partikel){malPartikel(x,l,t);return}const r=l.rep;if(!r?.on)return _dc(x,l,t);const n=clamp(r.n|0,1,200),an=r.an?clamp((t-l.in)/r.an,0,1):1;for(let j=0;j<n;j++){const i=r.umg?j:n-1-j,u=an>=1?1:clamp(an*n-i,0,1);if(u<=0)continue;x.save();const e=EASE.out(u);if(r.rad){x.rotate(i*r.r*gr);x.translate(0,-r.rad)}else{for(let q=0;q<i;q++){x.translate(r.x,r.y);x.rotate(r.r*gr);x.scale(r.s/100,r.s/100)}}if(an<1)x.scale(e,e);if(r.o<100)x.globalAlpha*=Math.pow(r.o/100,i);_dc(x,l,r.zeit?t-i*r.zeit:t);x.restore()}}
 window.drawContent=function(x,l,t){if(l.kam)return;if(l.d3)return mal3(x,l,t,inhalt);return inhalt(x,l,t)};
 /* Bewegungsunschärfe: mehrere Zwischenbilder mitteln */
 const ak=[],_rlt=window.renderLayerTo;window.renderLayerTo=function(c,cx,l,t,k){const lauf=l.mb&&(Object.entries(l.kf).some(([p,a])=>a?.length>1&&['pos','scale','rot','anchor','z','rx','ry'].includes(p))||Object.values(l.ex||{}).some(Boolean)||l.parent||l.partikel||l.d3&&kamera());if(!lauf)return _rlt(c,cx,l,t,k);const n=exporting||rendering?16:playing?5:10,d=(comp.blende||180)/360/fps();let o=ak[depth];if(!o){const q=document.createElement('canvas');o=ak[depth]=[q,q.getContext('2d')]}if(o[0].width!==c.width||o[0].height!==c.height){o[0].width=c.width;o[0].height=c.height}else o[1].clearRect(0,0,c.width,c.height);o[1].globalCompositeOperation='lighter';for(let i=0;i<n;i++){_rlt(c,cx,l,clamp(t+(i/n-.5)*d,l.in,l.out-1e-4),k);o[1].globalAlpha=1/n;o[1].drawImage(c,0,0)}o[1].globalAlpha=1;cx.clearRect(0,0,c.width,c.height);cx.drawImage(o[0],0,0)};
@@ -80,6 +81,6 @@ const alle3=()=>{if(!hasComp())return;pushHist(T_('3D für alle Ebenen','3D for 
 menue('Ebene',['|',[T_('Partikel…','Particles…'),neuP],[T_('Kamera','Camera'),neuK],[T_('Alle Ebenen zu 3D machen','Make all layers 3D'),alle3],[T_('Wiederholen','Repeater'),wiederh],[T_('Bewegungsunschärfe ein/aus','Motion blur on/off'),()=>{if(brauch())return;pushHist(T_('Bewegungsunschärfe','Motion blur'));sel().mb=!sel().mb;refresh()}]]);
 menue('Animation',['|',[T_('Diagrammeditor…','Graph editor…'),()=>diagramm(),'Umschalt+F3'],[T_('Bewegung verfolgen…','Track motion…'),()=>verfolgen()],[T_('Video ruhig stellen…','Lock the picture…'),()=>verfolgen(true)]]);
 addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F3'&&modal.classList.contains('hidden')){e.preventDefault();diagramm()}});
-window.MWMehr={PV,partikel,neuK,neuP,wiederh,diagramm,verfolgen,spur,bezier,malPartikel,tiefe,alle3};
+window.MWMehr={M4,blick,welt3,masse,mitte,flach,PV,partikel,neuK,neuP,wiederh,diagramm,verfolgen,spur,bezier,malPartikel,tiefe,alle3};
 if(window.refresh&&hasComp())refresh();
 })();

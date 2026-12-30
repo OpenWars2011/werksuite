@@ -17,11 +17,11 @@ function ctxMenu(e,items){e.preventDefault();$('#ctx')?.remove();const m=documen
   m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-6)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-6)+'px';setTimeout(()=>document.addEventListener('pointerdown',ev=>{if(!m.contains(ev.target))m.remove()},{once:true}),0)}
 /* Speicher (IndexedDB, je App ein Schlüssel) */
 function _db(){return new Promise((res,rej)=>{const r=indexedDB.open('werksuite-apps',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function kvSet(k,v){try{const d=await _db();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
-async function kvGet(k){try{const d=await _db();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
-let _st;function autosave(k,fn,ms=800){clearTimeout(_st);_st=setTimeout(()=>kvSet(k,fn()),ms)}
+async function kvSet(k,v){try{const d=await _db();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>{if(typeof KEY!=='undefined'&&k===KEY)window.WKAbs?.kv();r()};t.onerror=r})}catch(e){}}
+async function kvGet(k){if(window.WKAbs&&typeof KEY!=='undefined'&&k===KEY){const x=await WKAbs.hol();if(x!==undefined)return x}try{const d=await _db();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+let _st;function autosave(k,fn,ms=800){if(typeof KEY!=='undefined'&&k===KEY)window.WKAbs?.auto(fn);clearTimeout(_st);_st=setTimeout(()=>kvSet(k,fn()),ms)}
 /* Verlauf */
-function History(get,set,max=100){const H={u:[],r:[],push(n){H.u.push({n,s:get()});if(H.u.length>max)H.u.shift();H.r=[]},undo(){if(!H.u.length)return toast('Nichts zum Rückgängigmachen');const h=H.u.pop();H.r.push({n:h.n,s:get()});set(h.s);toast('Rückgängig: '+h.n,900)},redo(){if(!H.r.length)return;const h=H.r.pop();H.u.push({n:h.n,s:get()});set(h.s)}};return H}
+function History(get,set,max=100){const H={u:[],r:[],push(n){H.u.push({n,s:get()});if(H.u.length>max)H.u.shift();H.r=[];window.WKAbs?.merke()},undo(){if(!H.u.length)return toast('Nichts zum Rückgängigmachen');const h=H.u.pop();H.r.push({n:h.n,s:get()});set(h.s);window.WKAbs?.nachRueck();toast('Rückgängig: '+h.n,900)},redo(){if(!H.r.length)return;const h=H.r.pop();H.u.push({n:h.n,s:get()});set(h.s);window.WKAbs?.nachRueck()}};return H}
 /* Menüs + Tastaturbefehle. MENUS = Funktion → [[Name,[[Text,fn,Taste]|'-'|'#Überschrift']]] */
 let _KEYS={},_menusFn=null;
 function menus(fn,appName,color){_menusFn=fn;const mb=$('#menubar');if(!mb.querySelector('.logo'))mb.insertAdjacentHTML('afterbegin',`<span class="logo"><i style="background:${color}"></i>${appName}</span>`);_buildMenus()}

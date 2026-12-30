@@ -28,8 +28,8 @@ function mkClip(o){return{id:uid(),start:0,in:0,dur:5,speed:1,link:null,off:fals
 
 /* ---------- Verlauf ---------- */
 function pushHist(name){hist.push({name,s:JSON.stringify(seq)});if(hist.length>80)hist.shift();fut=[];dirty=true;scheduleSave()}
-function undo(){if(!hist.length)return toast('Nichts zum Rückgängigmachen');const h=hist.pop();fut.push({name:h.name,s:JSON.stringify(seq)});seq=JSON.parse(h.s);sel.clear();refreshAll();toast('Rückgängig: '+h.name,1200)}
-function redo(){if(!fut.length)return;const f=fut.pop();hist.push({name:f.name,s:JSON.stringify(seq)});seq=JSON.parse(f.s);sel.clear();refreshAll()}
+function undo(){if(!hist.length)return toast('Nichts zum Rückgängigmachen');const h=hist.pop();fut.push({name:h.name,s:JSON.stringify(seq)});seq=JSON.parse(h.s);sel.clear();refreshAll();scheduleSave();toast('Rückgängig: '+h.name,1200)}
+function redo(){if(!fut.length)return;const f=fut.pop();hist.push({name:f.name,s:JSON.stringify(seq)});seq=JSON.parse(f.s);sel.clear();refreshAll();scheduleSave()}
 
 /* ---------- Import ---------- */
 let actx=null;const ac=()=>actx||(actx=new (window.AudioContext||window.webkitAudioContext)());
@@ -88,12 +88,12 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('videowerk'
 async function saveMediaBlob(m){try{if(!m.blob)return;const db=await idb();db.transaction('media','readwrite').objectStore('media').put({id:m.id,blob:m.blob,name:m.name})}catch(e){}}
 async function delMediaBlob(id){try{const db=await idb();db.transaction('media','readwrite').objectStore('media').delete(id)}catch(e){}}
 const metaOf=m=>({id:m.id,name:m.name,type:m.type,dur:m.dur,w:m.w,h:m.h,hasAudio:m.hasAudio,thumb:m.thumb,still:m.still,synthetic:m.synthetic,inf:m.inf,color:m.color,size:m.size,peak:m.peak});
-let saveT;function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const db=await idb();db.transaction('proj','readwrite').objectStore('proj').put({seq,media:media.map(metaOf),date:Date.now()},'auto')}catch(e){}},1200)}
-async function loadAutosave(){try{const db=await idb(),p=await new Promise(r=>{const q=db.transaction('proj').objectStore('proj').get('auto');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(!p||!p.media?.length&&!p.seq?.clips?.length)return false;
+let saveT;function scheduleSave(){window.WKAbs?.merke();clearTimeout(saveT);saveT=setTimeout(async()=>{try{const db=await idb();db.transaction('proj','readwrite').objectStore('proj').put({seq,media:media.map(metaOf),date:Date.now()},'auto')}catch(e){}},1200)}
+async function loadAutosave(){try{const db=await idb(),w=await window.WKAbs?.hol(),p=w||await new Promise(r=>{const q=db.transaction('proj').objectStore('proj').get('auto');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(!p||!w&&!p.media?.length&&!p.seq?.clips?.length)return false;
   busy(true,'Stelle letztes Projekt wieder her…');const st=db.transaction('media').objectStore('media');
   for(const mm of p.media){const m={...mm};if(!m.synthetic){const rec=await new Promise(r=>{const q=st.get(m.id);q.onsuccess=()=>r(q.result)});if(!rec){m.offline=true;m.url='';}else{m.blob=rec.blob;m.url=URL.createObjectURL(rec.blob);if(m.type==='image')await probeImage(m);if(m.hasAudio&&m.type!=='image')decodeAudio(m,rec.blob).then(()=>buildTimeline())}}media.push(m)}
   seq=p.seq;busy(false);toast('Letztes Projekt wiederhergestellt ('+new Date(p.date).toLocaleString('de-CH')+')',3500);return true}catch(e){busy(false);return false}}
-async function clearAutosave(){try{const db=await idb();db.transaction(['proj','media'],'readwrite').objectStore('proj').clear();db.transaction('media','readwrite').objectStore('media').clear()}catch(e){}}
+async function clearAutosave(){window.WKAbs?.merke();try{const db=await idb();db.transaction(['proj','media'],'readwrite').objectStore('proj').clear();db.transaction('media','readwrite').objectStore('media').clear()}catch(e){}}
 
 /* ---------- Drag & Drop von Dateien ---------- */
 window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('#dropHint').classList.remove('hidden')}});

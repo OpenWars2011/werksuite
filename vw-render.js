@@ -97,7 +97,7 @@ function syncMedia(t,play){const rate=Math.abs(shuttle);
     const p=act?elFor(c):pool.get(c.id);if(!p)continue;const el=p.el;if(!act){if(!el.paused)el.pause();if(p.gain)p.gain.gain.value=0;continue}
     const want=clamp(srcT(c,t),0,Math.max(0,m.dur-.04));if(p.gain)p.gain.gain.value=clipGain(c,t);
     if(play&&shuttle>0){el.playbackRate=clamp(c.speed*rate,.0625,16);el.preservesPitch=c.keepPitch!==false;if(el.paused){el.currentTime=want;el.play().catch(()=>{})}else if(Math.abs(el.currentTime-want)>.25)el.currentTime=want}
-    else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-want)>.5/seq.fps)el.currentTime=want}}
+    else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-want)>.5/seq.fps)el.currentTime=want+.003}}
   synthAudio(t,play)}
 let osc=null,lastBeep=-1;function synthAudio(t,play){const a=actx;if(!a)return;const bars=play&&seq.clips.some(c=>!c.off&&!isV(c.track)&&mediaById(c.mid)?.type==='bars'&&t>=c.start&&t<cEnd(c)&&trackAudible(trackById(c.track)));
   if(bars&&!osc){osc=a.createOscillator();const g=a.createGain();g.gain.value=.08;osc.frequency.value=1000;osc.connect(g);g.connect(masterIn());osc.start()}else if(!bars&&osc){osc.stop();osc=null}
